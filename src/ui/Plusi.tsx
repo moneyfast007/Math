@@ -1,5 +1,7 @@
+import { useSyncExternalStore } from 'react';
 import { t } from '@/i18n';
-import { usePlusiWear, WearBehind, WearFront, type PlusiWearId } from './plusiWear';
+import { currentPlusiWear, subscribePlusiWear, type PlusiWearId } from './plusiWear';
+import { WearBehind, WearFront } from './plusiWearArt';
 
 /**
  * Plusi, the app's character: the plus sign itself, with a face.
@@ -35,7 +37,7 @@ export function Plusi({
   className,
   wear,
 }: PlusiProps) {
-  const chosen = usePlusiWear();
+  const chosen = useSyncExternalStore(subscribePlusiWear, currentPlusiWear, () => 'none' as const);
   const worn = wear ?? chosen;
   const label = t(`plusi.${mood}`);
   const a11y = decorative
