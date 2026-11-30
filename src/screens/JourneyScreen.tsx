@@ -843,7 +843,10 @@ function MapPlusi({
       {paint ? (
         <button
           type="button"
-          className={`map__say map__say--${x < 35 ? 'left' : x > 65 ? 'right' : 'mid'}`}
+          // High on the left the cloud opens to his right, clear of the "כל העולמות" button.
+          className={`map__say map__say--${
+            x < 50 && y < 40 ? 'clear' : x < 35 ? 'left' : x > 65 ? 'right' : 'mid'
+          }`}
           onClick={() => {
             setPaint(false);
             onPaint();

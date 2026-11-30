@@ -1193,6 +1193,32 @@ ol.steps {
   margin-top: var(--space-5);
 }
 
+/* After a round whose stars opened a thing for Plusi's room: one small line to touch, the way there. */
+.room-news {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  margin: 0;
+  padding: 4px 16px 4px 10px;
+  border: 2px solid var(--color-accent-strong);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  box-shadow: 0 2px 0 var(--color-accent-strong);
+  color: var(--color-accent-strong);
+  font: inherit;
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1.2;
+  cursor: pointer;
+}
+
+.room-news__art {
+  flex: none;
+  width: 28px;
+  height: 28px;
+}
+
 /* After a round: today's rounds toward the daily goal, one quiet line. */
 .done__goal {
   margin: 0;
@@ -7160,6 +7186,10 @@ body {
   right: 0;
 }
 
+.map__say--clear {
+  left: 100%;
+}
+
 /* The bubbles: small near Plusi's head, bigger toward the cloud. */
 .map__say-trail {
   position: absolute;
@@ -7175,6 +7205,10 @@ body {
 
 .map__say--left .map__say-trail {
   left: 18px;
+}
+
+.map__say--clear .map__say-trail {
+  left: -8px;
 }
 
 .map__say--right .map__say-trail {

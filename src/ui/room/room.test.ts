@@ -3,7 +3,7 @@ import { createMemoryStorage } from '@/state/storage';
 import { createAppStore } from '@/state/store';
 import { makeData, makeProfile } from '@/state/testData';
 import { parseAppData } from '@/state/validate';
-import { parseRoom, ROOM_IDS, ROOM_ITEMS, roomItem, roomSpot } from './room';
+import { parseRoom, ROOM_IDS, ROOM_ITEMS, roomItem, roomOpened, roomSpot } from './room';
 
 describe("Plusi's room", () => {
   it('has three things from the start, and the rest open with more and more stars', () => {
@@ -15,6 +15,17 @@ describe("Plusi's room", () => {
     const stars = ROOM_ITEMS.map((i) => i.stars);
     expect([...stars].sort((a, b) => a - b)).toEqual(stars);
     expect(ROOM_ITEMS.map((i) => i.id)).toEqual([...ROOM_IDS]);
+  });
+
+  it('knows what a round opened: more stars than before, no more than now', () => {
+    const ids = (before: number, after: number) => roomOpened(before, after).map((i) => i.id);
+    expect(ids(3, 6)).toEqual(['ball']);
+    expect(ids(4, 12)).toEqual(['ball', 'plant']);
+    expect(ids(5, 9)).toEqual([]);
+    expect(ids(0, 0)).toEqual([]);
+    expect(ids(129, 132)).toEqual(['rocket']);
+    // What was open from the start is never news.
+    expect(ids(0, 3)).toEqual([]);
   });
 
   it('every thing first stands inside its own part of the room', () => {

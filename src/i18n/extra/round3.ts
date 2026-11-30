@@ -76,6 +76,7 @@ export const heRound3 = {
   'room.put': '{name}: להכניס לחדר',
   'room.take': '{name}: להוציא מהחדר',
   'room.plusi': 'פלוסי',
+  'room.news': 'חדש בחדר של פלוסי: {name}!',
   'room.item.rug': 'שטיח',
   'room.item.bed': 'מיטה',
   'room.item.picture': 'תמונה',

@@ -161,6 +161,11 @@ export function roomSpot(zone: RoomZone, x: number, y: number): RoomSpot {
     : { x: round(within(x, 5, 95)), y: round(within(y, 64, 98)) };
 }
 
+/** The things these stars opened just now: more than she had before, no more than she has. */
+export function roomOpened(before: number, after: number): RoomItem[] {
+  return ROOM_ITEMS.filter((i) => i.stars > before && i.stars <= after);
+}
+
 export function roomItem(id: string): RoomItem | undefined {
   return ROOM_ITEMS.find((i) => i.id === id);
 }
