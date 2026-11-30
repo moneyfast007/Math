@@ -1,4 +1,5 @@
 import { t } from '@/i18n';
+import { usePlusiWear, WearBehind, WearFront, type PlusiWearId } from './plusiWear';
 
 /**
  * Plusi, the app's character: the plus sign itself, with a face.
@@ -20,12 +21,22 @@ interface PlusiProps {
   /** Decorative when the surrounding text already says what is happening. */
   decorative?: boolean;
   className?: string;
+  /** What he wears here, whatever the child chose (the picker, the logo). */
+  wear?: PlusiWearId;
 }
 
 const FACE = '#3a2f2a';
 const CHEEK = '#ffd5c2';
 
-export function Plusi({ mood = 'happy', size = 96, decorative = false, className }: PlusiProps) {
+export function Plusi({
+  mood = 'happy',
+  size = 96,
+  decorative = false,
+  className,
+  wear,
+}: PlusiProps) {
+  const chosen = usePlusiWear();
+  const worn = wear ?? chosen;
   const label = t(`plusi.${mood}`);
   const a11y = decorative
     ? ({ 'aria-hidden': true } as const)
@@ -37,9 +48,11 @@ export function Plusi({ mood = 'happy', size = 96, decorative = false, className
       height={size}
       className={className ? `plusi plusi--${mood} ${className}` : `plusi plusi--${mood}`}
       data-mood={mood}
+      data-wear={worn === 'none' ? undefined : worn}
       {...a11y}
     >
       <g transform={mood === 'cheering' ? 'rotate(-10 60 60)' : undefined}>
+        <WearBehind wear={worn} />
         <path
           d="M60 22v76M22 60h76"
           stroke="currentColor"
@@ -58,6 +71,7 @@ export function Plusi({ mood = 'happy', size = 96, decorative = false, className
         <Face mood={mood} />
         <circle cx="42" cy="64" r="3.5" fill={CHEEK} />
         <circle cx="78" cy="64" r="3.5" fill={CHEEK} />
+        <WearFront wear={worn} />
       </g>
       {mood === 'thinking' ? (
         <>

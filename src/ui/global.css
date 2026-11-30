@@ -1325,6 +1325,8 @@ ol.steps {
   /* The child's own colour on her screens (ui/plusiColor.ts), else the age band's. */
   color: var(--plusi-color, var(--color-accent));
   display: block;
+  /* A hat's tip may stand a little above his box (ui/plusiWear.tsx). */
+  overflow: visible;
 }
 
 /* The logo keeps the app's colour. */
@@ -7028,9 +7030,28 @@ body {
 }
 
 /* "הפלוסי שלי": the colours, a Plusi in each; closed ones show the medal that opens them. */
+/* On a wide screen the eight colours stand in one row, so the whole choice fits an iPad lying down. */
+@media (min-width: 700px) {
+  .plusi-picker.plusi-picker--colors {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    gap: var(--space-1);
+  }
+
+  .plusi-picker--colors .plusi-swatch__lock {
+    bottom: 0;
+    inset-inline-end: 0;
+    font-size: 11px;
+    padding: 0 4px;
+  }
+}
+
 .plusi-picker__intro {
   margin: 0 0 var(--space-2);
   font-weight: 700;
+}
+
+.plusi-picker__intro--more {
+  margin-top: var(--space-3);
 }
 
 .plusi-picker {

@@ -10,7 +10,7 @@ import { Plusi } from './Plusi';
 export function BrandMark() {
   return (
     <div className="brandmark">
-      <Plusi size={26} decorative />
+      <Plusi size={26} decorative wear="none" />
       <span className="brandmark__name">{t('app.name')}</span>
     </div>
   );

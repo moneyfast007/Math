@@ -1,3 +1,5 @@
+import { applyPlusiWear, type PlusiWearId } from './plusiWear';
+
 /**
  * The colour of Plusi that goes with one child everywhere on her side of the app
  * (journey, practice, album, all worlds). The usual colour (the age band's) and two
@@ -31,4 +33,14 @@ export function applyPlusiColor(id: PlusiColorId | undefined): void {
   const root = document.documentElement.style;
   if (id === undefined || id === 'usual') root.removeProperty('--plusi-color');
   else root.setProperty('--plusi-color', plusiCss(id));
+}
+
+/** The child's whole Plusi, colour and clothes (absent: the app's own plain one). */
+export function applyPlusi(
+  profile:
+    | { plusiColor?: PlusiColorId | undefined; plusiWear?: PlusiWearId | undefined }
+    | undefined,
+): void {
+  applyPlusiColor(profile?.plusiColor);
+  applyPlusiWear(profile?.plusiWear);
 }

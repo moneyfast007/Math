@@ -33,7 +33,7 @@ import { Icon } from '@/ui/Icon';
 import { playGiggle, playTeleport } from '@/ui/fanfare';
 import { Plusi } from '@/ui/Plusi';
 import { PlusiPicker } from '@/ui/PlusiPicker';
-import { applyPlusiColor } from '@/ui/plusiColor';
+import { applyPlusi } from '@/ui/plusiColor';
 import { SpeakerButton } from '@/ui/SpeakerButton';
 import { Stars } from '@/ui/Stars';
 import { JourneyIntroCard, WorldsIcon } from './JourneyIntro';
@@ -68,7 +68,7 @@ export function JourneyScreen() {
     if (!profile) navigate({ name: 'home' }, { replace: true });
     else {
       applyAgeBand(ageBandForGrade(profile.grade));
-      applyPlusiColor(profile.plusiColor);
+      applyPlusi(profile);
     }
   }, [profile]);
   if (!profile) return null;

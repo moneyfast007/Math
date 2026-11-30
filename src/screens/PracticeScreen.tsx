@@ -47,7 +47,7 @@ import { MathExpr } from '@/ui/MathExpr';
 import { groupDigits } from '@/lang/groupDigits';
 import { NumberPad } from '@/ui/NumberPad';
 import { Plusi, type PlusiMood } from '@/ui/Plusi';
-import { applyPlusiColor } from '@/ui/plusiColor';
+import { applyPlusi } from '@/ui/plusiColor';
 import { ExerciseTimer } from '@/ui/ExerciseTimer';
 import { SpeakerButton } from '@/ui/SpeakerButton';
 import { ColumnWork } from '@/ui/Vertical';
@@ -292,7 +292,8 @@ function Practice({ profile, mode }: { profile: Profile; mode: PracticeMode }) {
   }, [shownHint, s.hintsShown]);
 
   useEffect(() => applyAgeBand(band), [band]);
-  useEffect(() => applyPlusiColor(profile.plusiColor), [profile.plusiColor]);
+  const { plusiColor, plusiWear } = profile;
+  useEffect(() => applyPlusi({ plusiColor, plusiWear }), [plusiColor, plusiWear]);
   useEffect(() => setSoundsEnabled(profile.settings.sounds !== false), [profile.settings.sounds]);
 
   const apply = (action: SessionAction) => {

@@ -42,7 +42,7 @@ import { applyAgeBand } from '@/ui/ageBand';
 import { Avatar } from '@/ui/Avatar';
 import { ConfirmDialog, Dialog } from '@/ui/Dialog';
 import { Icon, type IconName } from '@/ui/Icon';
-import { applyPlusiColor } from '@/ui/plusiColor';
+import { applyPlusi } from '@/ui/plusiColor';
 import { dayKey } from '@/state/streak';
 import { Plusi } from '@/ui/Plusi';
 
@@ -64,7 +64,7 @@ export function ParentScreen({
 
   useEffect(() => {
     applyAgeBand('older');
-    applyPlusiColor(undefined);
+    applyPlusi(undefined);
   }, []);
 
   if (!unlocked && !noProfiles) {

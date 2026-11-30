@@ -12,7 +12,7 @@ import { Plusi } from '@/ui/Plusi';
 import { PlusiPicker } from '@/ui/PlusiPicker';
 import { CompanionArt, companionFor, sceneStyleForGrade } from '@/ui/scenes/companions';
 import { FriendTap } from '@/ui/scenes/FriendTap';
-import { applyPlusiColor } from '@/ui/plusiColor';
+import { applyPlusi } from '@/ui/plusiColor';
 import { SpeakerButton } from '@/ui/SpeakerButton';
 import { Sticker } from '@/ui/Sticker';
 import { stickerForWorld, stickerLabel } from '@/ui/stickers';
@@ -31,7 +31,7 @@ export function AlbumScreen() {
     if (!profile) navigate({ name: 'home' }, { replace: true });
     else {
       applyAgeBand(ageBandForGrade(profile.grade));
-      applyPlusiColor(profile.plusiColor);
+      applyPlusi(profile);
     }
   }, [profile]);
   if (!profile) return null;

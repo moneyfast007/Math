@@ -15,7 +15,7 @@ import { ageBandForGrade, applyAgeBand } from '@/ui/ageBand';
 import { BrandMark } from '@/ui/BrandMark';
 import { Dialog } from '@/ui/Dialog';
 import { Plusi } from '@/ui/Plusi';
-import { applyPlusiColor } from '@/ui/plusiColor';
+import { applyPlusi } from '@/ui/plusiColor';
 import { Sticker } from '@/ui/Sticker';
 import { stickerForWorld } from '@/ui/stickers';
 import { IntroSpeaker, JourneySteps, LockIcon } from './JourneyIntro';
@@ -38,7 +38,7 @@ export function WorldsScreen() {
     if (!profile) navigate({ name: 'home' }, { replace: true });
     else {
       applyAgeBand(ageBandForGrade(profile.grade));
-      applyPlusiColor(profile.plusiColor);
+      applyPlusi(profile);
     }
   }, [profile]);
   if (!profile) return null;

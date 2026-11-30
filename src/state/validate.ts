@@ -1,4 +1,5 @@
 import { isPlusiColor } from '@/ui/plusiColor';
+import { isPlusiWear } from '@/ui/plusiWear';
 import { isAvatarId } from '@/profiles/avatars';
 import type { Grade } from '@/ui/ageBand';
 import {
@@ -94,6 +95,8 @@ function parseProfile(value: unknown, index: number): Profile {
   const introSeen = p['journeyIntroSeenAt'];
   // A colour this version does not know is simply left out (the usual one).
   const plusiColor = p['plusiColor'];
+  // The same for what he wears; 'none' is the absent value.
+  const plusiWear = p['plusiWear'];
   return {
     id: nonEmptyString(p['id'], 64, `${where}, מזהה`),
     name: nonEmptyString(p['name'], MAX_NAME_LENGTH, `${where}, שם`),
@@ -115,6 +118,7 @@ function parseProfile(value: unknown, index: number): Profile {
       ? {}
       : { journeyIntroSeenAt: finiteNumber(introSeen, `${where}, הסבר המסע`) }),
     ...(isPlusiColor(plusiColor) ? { plusiColor } : {}),
+    ...(isPlusiWear(plusiWear) && plusiWear !== 'none' ? { plusiWear } : {}),
   };
 }
 

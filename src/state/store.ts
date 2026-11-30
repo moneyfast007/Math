@@ -1,4 +1,5 @@
 import type { PlusiColorId } from '@/ui/plusiColor';
+import type { PlusiWearId } from '@/ui/plusiWear';
 import { useStore } from 'zustand';
 import { createStore, type StoreApi } from 'zustand/vanilla';
 import { createPinRecord, verifyPin as checkPin } from './pin';
@@ -81,6 +82,7 @@ export interface AppState {
   markJourneyIntroSeen: (profileId: string) => void;
   /** The child chose a colour for her Plusi. */
   setPlusiColor: (profileId: string, color: PlusiColorId) => void;
+  setPlusiWear: (profileId: string, wear: PlusiWearId) => void;
 }
 
 export type AppStore = StoreApi<AppState>;
@@ -274,6 +276,18 @@ export function createAppStore(storage: StorageAdapter, clock: () => number = Da
         if (!profile || profile.plusiColor === color) return;
         const next: Profile = { ...profile, plusiColor: color };
         if (color === 'usual') delete next.plusiColor;
+        commit({
+          ...data,
+          profiles: data.profiles.map((p) => (p.id === profileId ? next : p)),
+        });
+      },
+
+      setPlusiWear: (profileId, wear) => {
+        const { data } = get();
+        const profile = data.profiles.find((p) => p.id === profileId);
+        if (!profile || (profile.plusiWear ?? 'none') === wear) return;
+        const next: Profile = { ...profile, plusiWear: wear };
+        if (wear === 'none') delete next.plusiWear;
         commit({
           ...data,
           profiles: data.profiles.map((p) => (p.id === profileId ? next : p)),
