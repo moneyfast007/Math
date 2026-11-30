@@ -1,0 +1,202 @@
+/* "החדר של פלוסי" (RoomScreen.tsx). */
+
+.room__title {
+  margin: 0;
+  font-size: clamp(1.5rem, 5vw, 2.25rem);
+}
+
+.room__body {
+  display: grid;
+  gap: var(--space-2);
+  justify-items: center;
+}
+
+.room__intro {
+  margin: 0 0 var(--space-2);
+  font-size: 15px;
+}
+
+/* A phone standing up: the things go in one row that slides sideways, so the room stays in sight. */
+@media (max-width: 699px) {
+  .room .room__row {
+    display: flex;
+    overflow-x: auto;
+    padding-bottom: 6px;
+    scroll-snap-type: x proximity;
+  }
+
+  .room .room__row > li {
+    flex: 0 0 68px;
+    scroll-snap-align: start;
+  }
+}
+
+/* A wide screen lying down: the room beside its things, all of it in sight at once. */
+@media (min-width: 900px) and (orientation: landscape) {
+  .room__body {
+    grid-template-columns: minmax(0, 1fr) 300px;
+    align-items: start;
+  }
+
+  .room .room__stage {
+    width: min(100%, calc((100dvh - 190px) * 4 / 3));
+  }
+
+  .room .room__tray {
+    margin-top: 0;
+  }
+}
+
+.room__stage {
+  position: relative;
+  width: 100%;
+  max-width: 880px;
+  margin: 0 auto;
+  aspect-ratio: 4 / 3;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  /* Places are per cent from the left, whichever way the text runs. */
+  direction: ltr;
+  box-shadow: 0 6px 24px rgb(58 47 42 / 0.14);
+  /* A finger on the room moves a thing, never the page. */
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.room__walls {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.room__piece {
+  position: absolute;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: grab;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+  filter: drop-shadow(0 3px 2px rgb(58 47 42 / 0.22));
+  transition: filter 120ms ease;
+}
+
+.room__piece > svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  pointer-events: none;
+}
+
+/* On the floor a thing is held by its feet; on the wall, by its middle. */
+.room__piece--floor {
+  transform: translate(-50%, -100%);
+}
+
+.room__piece--wall {
+  transform: translate(-50%, -50%);
+  filter: drop-shadow(0 2px 1px rgb(58 47 42 / 0.18));
+}
+
+.room__piece--held {
+  cursor: grabbing;
+  filter: drop-shadow(0 10px 6px rgb(58 47 42 / 0.3));
+}
+
+.room__piece--held.room__piece--floor {
+  transform: translate(-50%, -100%) scale(1.08);
+}
+
+.room__piece--held.room__piece--wall {
+  transform: translate(-50%, -50%) scale(1.08);
+}
+
+.room__piece:focus-visible {
+  outline: 3px solid var(--color-accent-strong);
+  outline-offset: 4px;
+  border-radius: var(--radius-md);
+}
+
+.room__tray {
+  max-width: 880px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.room__tray-title {
+  margin: 0 0 var(--space-1);
+  font-size: 1rem;
+}
+
+.room__row + .room__tray-title {
+  margin-top: var(--space-2);
+}
+
+.room__row {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
+  gap: var(--space-1);
+}
+
+.room__thing {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 1;
+  padding: 12%;
+  border-radius: var(--radius-md);
+  border: 3px solid transparent;
+  background: var(--color-surface-alt);
+}
+
+.room__thing > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* In the room already: marked, so a second touch takes it out. */
+.room__thing--in {
+  border-color: var(--color-accent-strong);
+  background: var(--color-accent-soft);
+}
+
+.room__thing:disabled > svg {
+  opacity: 0.3;
+  filter: grayscale(1);
+}
+
+.room__need {
+  position: absolute;
+  bottom: 4px;
+  inset-inline: 4px;
+  text-align: center;
+  padding: 1px 4px;
+  border-radius: var(--radius-pill);
+  background: #ffffff;
+  color: #8a5a00;
+  font-size: 13px;
+  font-weight: 800;
+  direction: ltr;
+}
+
+.room__none {
+  margin: 0;
+}
+
+.album__room {
+  margin-inline-start: var(--space-1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .room__piece {
+    transition: none;
+  }
+}

@@ -1,4 +1,12 @@
-import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
+import {
+  useEffect,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type PointerEvent,
+  type ReactNode,
+  type RefObject,
+} from 'react';
 import { navigate } from '@/app/router';
 import { worldsFor } from '@/engine/journey';
 import { t, type TranslationKey } from '@/i18n';
@@ -58,9 +66,17 @@ interface Piece {
   art: ReactNode;
 }
 
-/** Friends she has not placed yet stand in a row along the floor. */
+/** The arrow keys move a thing a little, for a child (or a tester) without a finger on it. */
+const STEPS: Record<string, readonly [number, number]> = {
+  ArrowLeft: [-2, 0],
+  ArrowRight: [2, 0],
+  ArrowUp: [0, -2],
+  ArrowDown: [0, 2],
+};
+
+/** A friend first comes in at the front of the floor, each a step along from the last. */
 function palHome(i: number): RoomSpot {
-  return roomSpot('floor', 12 + ((i * 11) % 78), 70 + (i % 3) * 9);
+  return roomSpot('floor', 40 + ((i * 9) % 54), 97 - (i % 2) * 5);
 }
 
 function Room({ profile }: { profile: Profile }) {
@@ -118,8 +134,7 @@ function Room({ profile }: { profile: Profile }) {
   };
   const toggle = (piece: Piece) => {
     if (layout[piece.id]) {
-      const { [piece.id]: _gone, ...rest } = layout;
-      save(rest);
+      save(Object.fromEntries(Object.entries(layout).filter(([id]) => id !== piece.id)));
     } else save({ ...layout, [piece.id]: piece.home });
   };
 
@@ -130,10 +145,7 @@ function Room({ profile }: { profile: Profile }) {
     <main className="screen room" data-screen="room">
       <BrandMark />
       <header className="screen__header">
-        <div>
-          <h1>{t('room.title')}</h1>
-          <p className="muted">{t('room.intro')}</p>
-        </div>
+        <h1 className="room__title">{t('room.title')}</h1>
         <button
           type="button"
           className="btn btn--secondary room__back"
@@ -143,84 +155,93 @@ function Room({ profile }: { profile: Profile }) {
         </button>
       </header>
 
-      <div className="room__stage" ref={stage} role="group" aria-label={t('room.stage')}>
-        <Walls />
-        {inRoom.map((p) => (
-          <Standing
-            key={p.id}
-            piece={p}
-            spot={layout[p.id] ?? p.home}
-            stage={stage}
-            onMove={(spot) => setLayout((l) => ({ ...l, [p.id]: spot }))}
-            onDrop={(spot) => save({ ...layout, [p.id]: spot })}
-          />
-        ))}
-      </div>
+      <div className="room__body">
+        <div className="room__stage" ref={stage} role="group" aria-label={t('room.stage')}>
+          <Walls />
+          {inRoom.map((p) => (
+            <Standing
+              key={p.id}
+              piece={p}
+              spot={layout[p.id] ?? p.home}
+              stage={stage}
+              onMove={(spot) => setLayout((l) => ({ ...l, [p.id]: spot }))}
+              onDrop={(spot) => save({ ...layout, [p.id]: spot })}
+            />
+          ))}
+        </div>
 
-      <section className="card room__tray" aria-labelledby="room-things">
-        <h2 id="room-things" className="room__tray-title">
-          {t('room.things')}
-        </h2>
-        <ul className="room__row" role="list">
-          {ROOM_ITEMS.map((i) => {
-            const piece = pieces.find((p) => p.id === i.id);
-            const name = t(`room.item.${i.id}` as TranslationKey);
-            const placed = layout[i.id] !== undefined;
-            return (
-              <li key={i.id}>
-                <button
-                  type="button"
-                  className={placed ? 'room__thing room__thing--in' : 'room__thing'}
-                  disabled={!piece}
-                  aria-pressed={piece ? placed : undefined}
-                  aria-label={
-                    !piece
-                      ? t('room.locked', { params: { name, n: i.stars } })
-                      : t(placed ? 'room.take' : 'room.put', { params: { name } })
-                  }
-                  onClick={() => (piece ? toggle(piece) : undefined)}
-                >
-                  <svg viewBox={`0 0 ${i.box[0]} ${i.box[1]}`} aria-hidden="true" focusable="false">
-                    {ROOM_ART[i.id]}
-                  </svg>
-                  {piece ? null : (
-                    <span className="room__need" aria-hidden="true">
-                      ★ {i.stars}
-                    </span>
-                  )}
-                </button>
-              </li>
-            );
-          })}
-        </ul>
-        <h2 className="room__tray-title">{t('room.pals')}</h2>
-        {pals.length === 0 ? (
-          <p className="muted room__none">{t('room.pals.none')}</p>
-        ) : (
+        <section className="card room__tray" aria-labelledby="room-things">
+          <p className="muted room__intro">{t('room.intro')}</p>
+          <h2 id="room-things" className="room__tray-title">
+            {t('room.things')}
+          </h2>
           <ul className="room__row" role="list">
-            {pieces
-              .filter((p) => p.id.startsWith('pal:'))
-              .map((p) => {
-                const placed = layout[p.id] !== undefined;
-                return (
-                  <li key={p.id}>
-                    <button
-                      type="button"
-                      className={placed ? 'room__thing room__thing--in' : 'room__thing'}
-                      aria-pressed={placed}
-                      aria-label={t(placed ? 'room.take' : 'room.put', {
-                        params: { name: p.name },
-                      })}
-                      onClick={() => toggle(p)}
+            {ROOM_ITEMS.map((i) => {
+              const piece = pieces.find((p) => p.id === i.id);
+              const name = t(`room.item.${i.id}` as TranslationKey);
+              const placed = layout[i.id] !== undefined;
+              return (
+                <li key={i.id}>
+                  <button
+                    type="button"
+                    className={placed ? 'room__thing room__thing--in' : 'room__thing'}
+                    disabled={!piece}
+                    aria-pressed={piece ? placed : undefined}
+                    aria-label={
+                      !piece
+                        ? t('room.locked', { params: { name, n: i.stars } })
+                        : t(placed ? 'room.take' : 'room.put', { params: { name } })
+                    }
+                    onClick={() => {
+                      if (piece) toggle(piece);
+                    }}
+                  >
+                    <svg
+                      viewBox={`0 0 ${i.box[0]} ${i.box[1]}`}
+                      aria-hidden="true"
+                      focusable="false"
                     >
-                      {p.art}
-                    </button>
-                  </li>
-                );
-              })}
+                      {ROOM_ART[i.id]}
+                    </svg>
+                    {piece ? null : (
+                      <span className="room__need" aria-hidden="true">
+                        ★ {i.stars}
+                      </span>
+                    )}
+                  </button>
+                </li>
+              );
+            })}
           </ul>
-        )}
-      </section>
+          <h2 className="room__tray-title">{t('room.pals')}</h2>
+          {pals.length === 0 ? (
+            <p className="muted room__none">{t('room.pals.none')}</p>
+          ) : (
+            <ul className="room__row" role="list">
+              {pieces
+                .filter((p) => p.id.startsWith('pal:'))
+                .map((p) => {
+                  const placed = layout[p.id] !== undefined;
+                  return (
+                    <li key={p.id}>
+                      <button
+                        type="button"
+                        className={placed ? 'room__thing room__thing--in' : 'room__thing'}
+                        aria-pressed={placed}
+                        aria-label={t(placed ? 'room.take' : 'room.put', {
+                          params: { name: p.name },
+                        })}
+                        onClick={() => toggle(p)}
+                      >
+                        {p.art}
+                      </button>
+                    </li>
+                  );
+                })}
+            </ul>
+          )}
+        </section>
+      </div>
     </main>
   );
 }
@@ -246,7 +267,16 @@ function Walls() {
         strokeWidth="2"
       />
       <rect y="168" width="400" height="10" fill="#fffaf0" stroke="#d8c3a5" strokeWidth="1" />
-      <rect x="160" y="28" width="80" height="88" rx="8" fill="#bfe6ff" stroke="#fffaf0" strokeWidth="8" />
+      <rect
+        x="160"
+        y="28"
+        width="80"
+        height="88"
+        rx="8"
+        fill="#bfe6ff"
+        stroke="#fffaf0"
+        strokeWidth="8"
+      />
       <path d="M200 28v88M160 72h80" stroke="#fffaf0" strokeWidth="5" />
       <circle cx="222" cy="48" r="9" fill="#ffd45c" />
       <path d="M168 104q10-12 22-2 8-8 16 0" fill="#ffffff" opacity="0.9" />
@@ -267,7 +297,7 @@ function Standing({
 }: {
   piece: Piece;
   spot: RoomSpot;
-  stage: React.RefObject<HTMLDivElement | null>;
+  stage: RefObject<HTMLDivElement | null>;
   onMove: (spot: RoomSpot) => void;
   onDrop: (spot: RoomSpot) => void;
 }) {
@@ -284,12 +314,10 @@ function Standing({
   };
 
   const onKey = (e: KeyboardEvent) => {
-    const step = { ArrowLeft: [-2, 0], ArrowRight: [2, 0], ArrowUp: [0, -2], ArrowDown: [0, 2] }[
-      e.key
-    ];
+    const step = STEPS[e.key];
     if (!step) return;
     e.preventDefault();
-    onDrop(roomSpot(piece.zone, spot.x + (step[0] ?? 0), spot.y + (step[1] ?? 0)));
+    onDrop(roomSpot(piece.zone, spot.x + step[0], spot.y + step[1]));
   };
 
   return (

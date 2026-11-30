@@ -34,6 +34,7 @@
     "src/ui/ageBand.ts",
     "src/ui/plusiColor.ts",
     "src/ui/plusiWear.ts",
+    "src/ui/room/room.ts",
     "src/engine",
     "src/state/schema.ts",
     "src/state/testData.ts",
