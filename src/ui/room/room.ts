@@ -29,19 +29,22 @@ export interface RoomItem {
   box: readonly [number, number];
 }
 
-export type RoomItemId =
-  | 'rug'
-  | 'bed'
-  | 'picture'
-  | 'ball'
-  | 'plant'
-  | 'lamp'
-  | 'garland'
-  | 'books'
-  | 'clock'
-  | 'toys'
-  | 'slide'
-  | 'rocket';
+const ROOM_IDS = [
+  'rug',
+  'bed',
+  'picture',
+  'ball',
+  'plant',
+  'lamp',
+  'garland',
+  'books',
+  'clock',
+  'toys',
+  'slide',
+  'rocket',
+] as const;
+
+export type RoomItemId = (typeof ROOM_IDS)[number];
 
 export const ROOM_ITEMS: readonly RoomItem[] = [
   {

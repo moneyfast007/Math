@@ -7,6 +7,8 @@
 
 .room__body {
   display: grid;
+  /* One column no wider than the screen, whatever the row of things would like. */
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-2);
   justify-items: center;
 }
@@ -22,12 +24,10 @@
     display: flex;
     overflow-x: auto;
     padding-bottom: 6px;
-    scroll-snap-type: x proximity;
   }
 
   .room .room__row > li {
     flex: 0 0 68px;
-    scroll-snap-align: start;
   }
 }
 
@@ -44,6 +44,10 @@
 
   .room .room__tray {
     margin-top: 0;
+  }
+
+  .room .room__row {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
 
@@ -123,6 +127,7 @@
 .room__tray {
   max-width: 880px;
   width: 100%;
+  min-width: 0;
   margin: 0 auto;
 }
 
