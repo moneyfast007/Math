@@ -47,7 +47,6 @@ import { MathExpr } from '@/ui/MathExpr';
 import { groupDigits } from '@/lang/groupDigits';
 import { NumberPad } from '@/ui/NumberPad';
 import { Plusi, type PlusiMood } from '@/ui/Plusi';
-import { roomOpened } from '@/ui/room/room';
 import { RoomNews } from '@/ui/room/RoomNews';
 import { applyPlusi } from '@/ui/plusiColor';
 import { ExerciseTimer } from '@/ui/ExerciseTimer';
@@ -418,20 +417,25 @@ function Practice({ profile, mode }: { profile: Profile; mode: PracticeMode }) {
     const gained = outcome ? Math.max(0, outcome.stars - outcome.bestBefore) : 0;
     const starsNow = totalStars(appProgress(profile.id));
     const newMedal = gained > 0 && medalsFor(starsNow) > medalsFor(starsNow - gained);
-    // The same stars may open a thing for Plusi's room: said here, with the way there.
-    const opened = gained > 0 ? roomOpened(starsNow - gained, starsNow) : [];
+    // The same stars may open a thing for Plusi's room: it floats in over either ending.
+    const roomNews = (
+      <RoomNews profileId={profile.id} before={starsNow - gained} after={starsNow} />
+    );
     // The final challenge passed: the world is finished, a celebration of its own.
     if (outcome?.worldCompleted && !mixed && !replaying) {
       const worlds = worldsFor(profile.grade, appProgress(profile.id));
       const done = worlds.find((w) => w.topic.id === topic.id);
       if (done) {
         return (
-          <WorldComplete
-            profile={profile}
-            world={done}
-            next={worlds[done.index] ?? null}
-            spoken={t('practice.done.worldDone')}
-          />
+          <>
+            <WorldComplete
+              profile={profile}
+              world={done}
+              next={worlds[done.index] ?? null}
+              spoken={t('practice.done.worldDone')}
+            />
+            {roomNews}
+          </>
         );
       }
     }
@@ -517,7 +521,7 @@ function Practice({ profile, mode }: { profile: Profile; mode: PracticeMode }) {
             </div>
           ) : null}
           {newMedal ? <p className="done__record">{t('practice.done.medal')}</p> : null}
-          <RoomNews items={opened} />
+          {roomNews}
           {goalLine ? <p className="done__goal">{goalLine}</p> : null}
           {stationRound ? (
             // A station round: one big way on (the next station, or the same one again),

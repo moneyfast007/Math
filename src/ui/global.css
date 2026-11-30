@@ -1193,30 +1193,155 @@ ol.steps {
   margin-top: var(--space-5);
 }
 
-/* After a round whose stars opened a thing for Plusi's room: one small line to touch, the way there. */
+/*
+ * After a round whose stars opened a thing for Plusi's room (ui/room/RoomNews.tsx):
+ * it comes in from the right, and a card in the middle of the screen names it.
+ * The layer floats over the screen and lets touches through; only the card takes one.
+ */
 .room-news {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 40px;
-  margin: 0;
-  padding: 4px 16px 4px 10px;
-  border: 2px solid var(--color-accent-strong);
-  border-radius: var(--radius-pill);
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.room-news__card {
+  pointer-events: auto;
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  max-width: min(86vw, 340px);
+  padding: 16px 22px 14px;
+  border: 3px solid var(--color-accent-strong);
+  border-radius: var(--radius-lg);
   background: var(--color-surface);
-  box-shadow: 0 2px 0 var(--color-accent-strong);
-  color: var(--color-accent-strong);
+  box-shadow: 0 10px 30px rgb(58 47 42 / 0.28);
+  color: inherit;
   font: inherit;
-  font-size: 16px;
-  font-weight: 800;
-  line-height: 1.2;
+  font-size: 18px;
+  line-height: 1.25;
+  text-align: center;
   cursor: pointer;
 }
 
+.room-news__run {
+  display: block;
+}
+
 .room-news__art {
-  flex: none;
-  width: 28px;
-  height: 28px;
+  display: block;
+  width: 96px;
+  height: 96px;
+}
+
+.room-news__text {
+  display: grid;
+  gap: 2px;
+}
+
+.room-news__go {
+  color: var(--color-accent-strong);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* The card is clear until the thing arrives, then fills in; near the end all of it fades. */
+  .room-news__card {
+    animation:
+      room-news-card 0.35s ease-out 1.15s both,
+      room-news-out 0.5s ease-in 6s forwards;
+  }
+
+  .room-news__text {
+    animation: room-news-text 0.35s ease-out 1.25s both;
+  }
+
+  .room-news__run {
+    animation: room-news-run 1.2s cubic-bezier(0.2, 0.7, 0.3, 1) both;
+  }
+
+  .room-news__card--roll .room-news__art {
+    animation: room-news-roll 1.2s cubic-bezier(0.2, 0.7, 0.3, 1) both;
+  }
+
+  .room-news__card--hop .room-news__art {
+    animation: room-news-hop 1.2s linear both;
+  }
+
+  .room-news__card--fly .room-news__run {
+    animation-name: room-news-fly;
+  }
+}
+
+@keyframes room-news-card {
+  from {
+    background: transparent;
+    border-color: transparent;
+    box-shadow: none;
+  }
+}
+
+@keyframes room-news-text {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+@keyframes room-news-out {
+  to {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+}
+
+@keyframes room-news-run {
+  from {
+    transform: translateX(60vw);
+  }
+}
+
+/* Rolling to the left: it turns the way a ball does. */
+@keyframes room-news-roll {
+  from {
+    transform: rotate(720deg);
+  }
+}
+
+@keyframes room-news-hop {
+  0%,
+  25%,
+  50%,
+  75%,
+  100% {
+    transform: translateY(0);
+  }
+
+  12% {
+    transform: translateY(-34px);
+  }
+
+  37% {
+    transform: translateY(-26px);
+  }
+
+  62% {
+    transform: translateY(-18px);
+  }
+
+  87% {
+    transform: translateY(-9px);
+  }
+}
+
+@keyframes room-news-fly {
+  from {
+    transform: translate(60vw, 40vh) rotate(-50deg);
+  }
 }
 
 /* After a round: today's rounds toward the daily goal, one quiet line. */
