@@ -29,7 +29,8 @@ export interface RoomItem {
   box: readonly [number, number];
 }
 
-const ROOM_IDS = [
+/** Every thing of the room, in the order it opens. */
+export const ROOM_IDS = [
   'rug',
   'bed',
   'picture',

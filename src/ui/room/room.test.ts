@@ -3,7 +3,7 @@ import { createMemoryStorage } from '@/state/storage';
 import { createAppStore } from '@/state/store';
 import { makeData, makeProfile } from '@/state/testData';
 import { parseAppData } from '@/state/validate';
-import { parseRoom, ROOM_ITEMS, roomItem, roomSpot } from './room';
+import { parseRoom, ROOM_IDS, ROOM_ITEMS, roomItem, roomSpot } from './room';
 
 describe("Plusi's room", () => {
   it('has three things from the start, and the rest open with more and more stars', () => {
@@ -14,7 +14,7 @@ describe("Plusi's room", () => {
     ]);
     const stars = ROOM_ITEMS.map((i) => i.stars);
     expect([...stars].sort((a, b) => a - b)).toEqual(stars);
-    expect(new Set(ROOM_ITEMS.map((i) => i.id)).size).toBe(ROOM_ITEMS.length);
+    expect(ROOM_ITEMS.map((i) => i.id)).toEqual([...ROOM_IDS]);
   });
 
   it('every thing first stands inside its own part of the room', () => {
