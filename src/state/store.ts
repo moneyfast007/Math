@@ -1,5 +1,6 @@
 import type { PlusiColorId } from '@/ui/plusiColor';
 import type { PlusiWearId } from '@/ui/plusiWear';
+import type { RoomLayout } from '@/ui/room/room';
 import { useStore } from 'zustand';
 import { createStore, type StoreApi } from 'zustand/vanilla';
 import { createPinRecord, verifyPin as checkPin } from './pin';
@@ -83,6 +84,8 @@ export interface AppState {
   /** The child chose a colour for her Plusi. */
   setPlusiColor: (profileId: string, color: PlusiColorId) => void;
   setPlusiWear: (profileId: string, wear: PlusiWearId) => void;
+  /** Where the things of Plusi's room stand now (an empty room takes the field away). */
+  setRoom: (profileId: string, room: RoomLayout) => void;
 }
 
 export type AppStore = StoreApi<AppState>;
@@ -288,6 +291,18 @@ export function createAppStore(storage: StorageAdapter, clock: () => number = Da
         if (!profile || (profile.plusiWear ?? 'none') === wear) return;
         const next: Profile = { ...profile, plusiWear: wear };
         if (wear === 'none') delete next.plusiWear;
+        commit({
+          ...data,
+          profiles: data.profiles.map((p) => (p.id === profileId ? next : p)),
+        });
+      },
+
+      setRoom: (profileId, room) => {
+        const { data } = get();
+        const profile = data.profiles.find((p) => p.id === profileId);
+        if (!profile || JSON.stringify(profile.room ?? {}) === JSON.stringify(room)) return;
+        const next: Profile = { ...profile, room };
+        if (Object.keys(room).length === 0) delete next.room;
         commit({
           ...data,
           profiles: data.profiles.map((p) => (p.id === profileId ? next : p)),

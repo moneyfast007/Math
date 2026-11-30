@@ -8,6 +8,7 @@ import { medalsFor, STARS_PER_MEDAL, totalStars } from '@/state/progress';
 import { useActiveProfile, useApp } from '@/state/store';
 import { ageBandForGrade, applyAgeBand, type Grade } from '@/ui/ageBand';
 import { BrandMark } from '@/ui/BrandMark';
+import { Icon } from '@/ui/Icon';
 import { Plusi } from '@/ui/Plusi';
 import { PlusiPicker } from '@/ui/PlusiPicker';
 import { CompanionArt, companionFor, sceneStyleForGrade } from '@/ui/scenes/companions';
@@ -80,6 +81,14 @@ export function AlbumScreen() {
       >
         <Plusi size={28} decorative />
         {t('plusiColor.open')}
+      </button>
+      <button
+        type="button"
+        className="btn btn--secondary btn--small album__plusi album__room"
+        onClick={() => navigate({ name: 'room' })}
+      >
+        <Icon name="home" />
+        {t('room.open')}
       </button>
       {painting ? <PlusiPicker profile={profile} onClose={() => setPainting(false)} /> : null}
 

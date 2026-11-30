@@ -146,6 +146,7 @@ export const he = {
   'pageTitle.play': 'המסע · פלוסי',
   'pageTitle.practice': 'תרגול · פלוסי',
   'pageTitle.album': 'האלבום · פלוסי',
+  'pageTitle.room': 'החדר של פלוסי',
   'pageTitle.parents': 'אזור הורים · פלוסי',
   'pageTitle.install': 'הוספה למסך הבית · פלוסי',
   'pageTitle.info': 'נגישות, פרטיות ותנאי שימוש · פלוסי',

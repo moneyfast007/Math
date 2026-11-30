@@ -1,5 +1,6 @@
 import { isPlusiColor } from '@/ui/plusiColor';
 import { isPlusiWear } from '@/ui/plusiWear';
+import { parseRoom } from '@/ui/room/room';
 import { isAvatarId } from '@/profiles/avatars';
 import type { Grade } from '@/ui/ageBand';
 import {
@@ -97,6 +98,8 @@ function parseProfile(value: unknown, index: number): Profile {
   const plusiColor = p['plusiColor'];
   // The same for what he wears; 'none' is the absent value.
   const plusiWear = p['plusiWear'];
+  // His room: only the places this version understands are kept.
+  const room = parseRoom(p['room']);
   return {
     id: nonEmptyString(p['id'], 64, `${where}, מזהה`),
     name: nonEmptyString(p['name'], MAX_NAME_LENGTH, `${where}, שם`),
@@ -119,6 +122,7 @@ function parseProfile(value: unknown, index: number): Profile {
       : { journeyIntroSeenAt: finiteNumber(introSeen, `${where}, הסבר המסע`) }),
     ...(isPlusiColor(plusiColor) ? { plusiColor } : {}),
     ...(isPlusiWear(plusiWear) && plusiWear !== 'none' ? { plusiWear } : {}),
+    ...(room ? { room } : {}),
   };
 }
 
