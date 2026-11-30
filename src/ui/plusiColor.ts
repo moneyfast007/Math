@@ -35,12 +35,14 @@ export function applyPlusiColor(id: PlusiColorId | undefined): void {
   else root.setProperty('--plusi-color', plusiCss(id));
 }
 
+/** What makes a child's Plusi hers (her profile has both). */
+export interface PlusiLook {
+  plusiColor?: PlusiColorId | undefined;
+  plusiWear?: PlusiWearId | undefined;
+}
+
 /** The child's whole Plusi, colour and clothes (absent: the app's own plain one). */
-export function applyPlusi(
-  profile:
-    | { plusiColor?: PlusiColorId | undefined; plusiWear?: PlusiWearId | undefined }
-    | undefined,
-): void {
+export function applyPlusi(profile: PlusiLook | undefined): void {
   applyPlusiColor(profile?.plusiColor);
   applyPlusiWear(profile?.plusiWear);
 }
