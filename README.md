@@ -8,6 +8,8 @@
 ## כתובת
 
 פרודקשן: https://plusi.app/ (וגם www), כל push ל-`main` דרך Cloudflare Workers (`wrangler.json`).
+בנייה של ענף אחר רצה `wrangler preview`, ולכן ב־`wrangler.json` יש בלוק `previews`
+(אותם Durable Objects, ואותו דלי אודיו לקריאה). בלי הבלוק הבנייה נכשלת.
 
 ## חיפוש וספירת שימוש
 
