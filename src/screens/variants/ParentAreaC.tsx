@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
+import { SHARE_URL } from '@/analytics/usage';
 import { navigate } from '@/app/router';
 import { activeWorld, worldsFor } from '@/engine/journey';
 import { ROUND_LENGTHS } from '@/engine/session';
@@ -276,17 +277,18 @@ export function ParentAreaC() {
   );
 }
 
-/* ---------- "Would you want an extended version?" ---------- */
+/* ---------- Passing the app on ---------- */
 
-/** One anonymous tap, counted on the server; nothing is sold or promised. */
 /**
  * Passing the app on to other parents: the phone's share sheet (WhatsApp and the
- * rest), or the link copied where there is none. Nothing is tracked.
+ * rest), or the link copied where there is none. The tap itself is not reported.
+ * The link carries ?ref=share, and a later visit is an anonymous total under
+ * that label (src/analytics).
  */
 function ShareCard() {
   const [copied, setCopied] = useState(false);
   const share = async () => {
-    const data = { title: t('share.title'), text: t('share.text'), url: 'https://plusi.app/' };
+    const data = { title: t('share.title'), text: t('share.text'), url: SHARE_URL };
     if (typeof navigator.share === 'function') {
       try {
         await navigator.share(data);
@@ -320,6 +322,7 @@ function ShareCard() {
   );
 }
 
+/** One anonymous tap, counted on the server; nothing is sold or promised. */
 function MoreCard() {
   const [state, setState] = useState<'idle' | 'busy' | 'sent' | 'failed'>(() =>
     interestSent() ? 'sent' : 'idle',

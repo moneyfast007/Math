@@ -1,11 +1,13 @@
 # Cloudflare Pages headers.
 #
-# The CSP below is the technical guarantee behind "the browser talks only to my
+# The CSP below is the technical guarantee behind "the browser talks only to this
 # domain": every script, style, image, font, audio file and fetch must come from
-# this origin. Nothing else is allowed. There is no analytics and no third party.
+# this origin. There is no third-party analytics. Anonymous usage totals are a
+# same-origin request to /api/collect. The one inline script is the JSON-LD
+# block in index.html, allowed by its hash and not by 'unsafe-inline'.
 
 /*
-  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; object-src 'none'; upgrade-insecure-requests
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'sha256-IZd7jcgVDaESgZdeZmYqIIUBlbauqLF77SZS8Fwb0Gk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; object-src 'none'; upgrade-insecure-requests
   Referrer-Policy: no-referrer
   X-Content-Type-Options: nosniff
   X-Frame-Options: DENY

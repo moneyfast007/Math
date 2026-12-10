@@ -1,3 +1,4 @@
+import type { UsageEvent, UsagePath } from '../src/analytics/events';
 import { HOUR, bump, randomHex, sha256, sweepCounters, type KV } from './kit';
 import type { CrashReport, MistakeReport } from '../src/sync/protocol';
 
@@ -16,6 +17,12 @@ import type { CrashReport, MistakeReport } from '../src/sync/protocol';
  * reason, nothing about the child or the device; the last 300), and the app's
  * own errors (the message and the place in the code, counted; the 100 most
  * recent). Both are limited per address with a counter that lasts a day.
+ *
+ * And, for visits that never turn sync on: daily totals of page loads, of
+ * practice starts and of first exercises, plus how many of those visits arrived
+ * with a referral label (`ref` or UTM). The label only (for example "share"),
+ * never the full address, and never anything about who visited. A temporary
+ * per-address counter, deleted within a day, stops a flood of those totals.
  */
 
 export interface FamilySummary {
@@ -36,6 +43,21 @@ export interface DayStat {
   logins: number;
   accounts: number;
   wants: number;
+  /** Page loads, practice starts and first exercises. Anonymous totals. */
+  views: number;
+  starts: number;
+  exercises: number;
+  /** Referral label → visits that carried it. Capped per day. */
+  refs: Record<string, number>;
+  /** Path bucket → page loads. */
+  paths: Partial<Record<UsagePath, number>>;
+}
+
+/** One anonymous usage count. `ref` is already a short label, or absent. */
+export interface UsageHit {
+  event: UsageEvent;
+  ref?: string;
+  path?: UsagePath;
 }
 
 export type StatsEvent = 'join' | 'login' | 'account';
@@ -81,6 +103,11 @@ export interface StatsApi {
   mistake(report: MistakeReport, address: string): Promise<boolean>;
   /** An error in the app, counted by message and place. */
   crash(report: CrashReport, address: string): Promise<boolean>;
+  /**
+   * One anonymous usage count. False when this address has counted too many
+   * times this hour (the counter is the only thing kept about the address).
+   */
+  usage(hit: UsageHit, address: string): Promise<boolean>;
   forget(familyId: string): Promise<void>;
   report(): Promise<StatsReport>;
 }
@@ -101,6 +128,9 @@ const MISTAKES_PER_ADDRESS = 20;
 const CRASHES_PER_ADDRESS = 20;
 const MISTAKES_KEPT = 300;
 const CRASHES_KEPT = 100;
+/** A school on one address can still be counted; a tight loop cannot run all day. */
+export const USAGE_PER_HOUR = 5000;
+const REF_LABELS_PER_DAY = 40;
 
 /** Whether a family that started on `first` was active again `days` days later or more. */
 function cameBack(f: { first: string; last: string }, days: number): boolean {
@@ -108,22 +138,63 @@ function cameBack(f: { first: string; last: string }, days: number): boolean {
 }
 
 function emptyDay(): DayStat {
-  return { families: 0, active: 0, joins: 0, logins: 0, accounts: 0, wants: 0 };
+  return {
+    families: 0,
+    active: 0,
+    joins: 0,
+    logins: 0,
+    accounts: 0,
+    wants: 0,
+    views: 0,
+    starts: 0,
+    exercises: 0,
+    refs: {},
+    paths: {},
+  };
+}
+
+/** A day written before visit counts existed, or a partial one, filled in with zeros. */
+export function normalizeDay(raw: Partial<DayStat> | undefined): DayStat {
+  const day = emptyDay();
+  if (!raw) return day;
+  day.families = raw.families ?? 0;
+  day.active = raw.active ?? 0;
+  day.joins = raw.joins ?? 0;
+  day.logins = raw.logins ?? 0;
+  day.accounts = raw.accounts ?? 0;
+  day.wants = raw.wants ?? 0;
+  day.views = raw.views ?? 0;
+  day.starts = raw.starts ?? 0;
+  day.exercises = raw.exercises ?? 0;
+  if (raw.refs && typeof raw.refs === 'object') {
+    for (const [label, n] of Object.entries(raw.refs)) {
+      if (typeof n === 'number' && Number.isFinite(n)) day.refs[label] = n;
+    }
+  }
+  if (raw.paths && typeof raw.paths === 'object') {
+    for (const [bucket, n] of Object.entries(raw.paths)) {
+      if (typeof n === 'number' && Number.isFinite(n)) day.paths[bucket as UsagePath] = n;
+    }
+  }
+  return day;
 }
 
 export class StatsCore implements StatsApi {
   constructor(
     private readonly kv: KV,
     private readonly now: () => number = Date.now,
+    private readonly usagePerHour = USAGE_PER_HOUR,
   ) {}
 
   private key(familyId: string): Promise<string> {
     return sha256(`stats:${familyId}`).then((h) => `fam:${h.slice(0, 32)}`);
   }
 
-  private async add(field: keyof DayStat): Promise<void> {
+  private async add(
+    field: 'families' | 'active' | 'joins' | 'logins' | 'accounts' | 'wants',
+  ): Promise<void> {
     const key = `day:${dayOf(this.now())}`;
-    const day = (await this.kv.get<DayStat>(key)) ?? emptyDay();
+    const day = normalizeDay(await this.kv.get<Partial<DayStat>>(key));
     day[field] += 1;
     await this.kv.put(key, day);
   }
@@ -203,6 +274,32 @@ export class StatsCore implements StatsApi {
     return true;
   }
 
+  async usage(hit: UsageHit, address: string): Promise<boolean> {
+    const at = this.now();
+    await sweepCounters(this.kv, ['useip:'], at);
+    if ((await bump(this.kv, `useip:${address}`, HOUR, at)) >= this.usagePerHour) return false;
+    const key = `day:${dayOf(at)}`;
+    const day = normalizeDay(await this.kv.get<Partial<DayStat>>(key));
+    if (hit.event === 'pageview') {
+      day.views += 1;
+      if (hit.path) day.paths[hit.path] = (day.paths[hit.path] ?? 0) + 1;
+      if (hit.ref) {
+        const known = Object.prototype.hasOwnProperty.call(day.refs, hit.ref);
+        if (known || Object.keys(day.refs).length < REF_LABELS_PER_DAY) {
+          day.refs[hit.ref] = (day.refs[hit.ref] ?? 0) + 1;
+        } else {
+          day.refs['other'] = (day.refs['other'] ?? 0) + 1;
+        }
+      }
+    } else if (hit.event === 'start') {
+      day.starts += 1;
+    } else {
+      day.exercises += 1;
+    }
+    await this.kv.put(key, day);
+    return true;
+  }
+
   async forget(familyId: string): Promise<void> {
     await this.kv.delete(await this.key(familyId));
   }
@@ -224,7 +321,7 @@ export class StatsCore implements StatsApi {
     const days: StatsReport['days'] = [];
     for (let i = 0; i < 30; i++) {
       const day = dayOf(at - i * DAY);
-      days.push({ day, ...((await this.kv.get<DayStat>(`day:${day}`)) ?? emptyDay()) });
+      days.push({ day, ...normalizeDay(await this.kv.get<Partial<DayStat>>(`day:${day}`)) });
     }
     return {
       today,
@@ -299,8 +396,33 @@ export function renderStats(r: StatsReport): string {
   const dayRows = r.days
     .map(
       (d) =>
-        `<tr><td dir="ltr">${esc(d.day)}</td><td>${esc(d.active)}</td><td>${esc(d.families)}</td><td>${esc(d.joins)}</td><td>${esc(d.accounts)}</td><td>${esc(d.logins)}</td><td>${esc(d.wants)}</td></tr>`,
+        `<tr><td dir="ltr">${esc(d.day)}</td><td>${esc(d.views)}</td><td>${esc(d.starts)}</td><td>${esc(d.exercises)}</td><td>${esc(d.active)}</td><td>${esc(d.families)}</td><td>${esc(d.joins)}</td><td>${esc(d.accounts)}</td><td>${esc(d.logins)}</td><td>${esc(d.wants)}</td></tr>`,
     )
+    .join('');
+  const sum = (field: 'views' | 'starts' | 'exercises') => r.days.reduce((n, d) => n + d[field], 0);
+  const pathNames: Record<UsagePath, string> = {
+    home: 'בית',
+    install: 'התקנה',
+    info: 'מידע',
+    app: 'אפליקציה',
+  };
+  const pathTotals = { home: 0, install: 0, info: 0, app: 0 };
+  const refTotals = new Map<string, number>();
+  for (const d of r.days) {
+    for (const bucket of Object.keys(pathNames) as UsagePath[]) {
+      pathTotals[bucket] += d.paths[bucket] ?? 0;
+    }
+    for (const [label, n] of Object.entries(d.refs)) {
+      refTotals.set(label, (refTotals.get(label) ?? 0) + n);
+    }
+  }
+  const pathLine = (Object.keys(pathNames) as UsagePath[])
+    .map((bucket) => `${pathNames[bucket]} ${pathTotals[bucket]}`)
+    .join(' · ');
+  const refRows = [...refTotals.entries()]
+    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+    .slice(0, 30)
+    .map(([label, n]) => `<tr><td dir="ltr">${esc(label)}</td><td>${esc(n)}</td></tr>`)
     .join('');
   const pct = (x: { back: number; of: number }) =>
     x.of === 0 ? '—' : `${Math.round((100 * x.back) / x.of)}% (${x.back} מתוך ${x.of})`;
@@ -331,7 +453,7 @@ export function renderStats(r: StatsReport): string {
 :root{color-scheme:light dark;--bg:#fbf6ee;--fg:#2b2622;--muted:#7a7068;--card:#fff;--line:#eadfce;--accent:#2f8f83}
 @media (prefers-color-scheme:dark){:root{--bg:#1d1b19;--fg:#f3ece3;--muted:#a99f95;--card:#272421;--line:#3a3530}}
 body{margin:0;padding:16px;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,sans-serif}
-main{max-width:880px;margin:auto}h1{font-size:1.4rem;margin:0 0 4px}h2{font-size:1.1rem;margin:24px 0 8px}
+main{max-width:1040px;margin:auto}h1{font-size:1.4rem;margin:0 0 4px}h2{font-size:1.1rem;margin:24px 0 8px}
 .muted{color:var(--muted);font-size:.9rem}
 .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
 .tile{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}
@@ -342,11 +464,16 @@ th,td{padding:6px 10px;border-bottom:1px solid var(--line);text-align:right}th{f
 .scroll{overflow-x:auto}
 </style></head><body><main>
 <h1>פלוסי · נתוני שימוש</h1>
-<p class="muted">נכון ל־${esc(r.today)} (שעון ישראל). נספרות רק משפחות שהפעילו סנכרון או כניסה במייל; בלי שמות ובלי מיילים.</p>
+<p class="muted">נכון ל־${esc(r.today)} (שעון ישראל). ביקורים נספרים בלי שם ובלי מזהה, גם בלי סנכרון. משפחות: רק מי שהפעיל סנכרון או כניסה במייל.</p>
 <div class="tiles">
+${tile('ביקורים היום', r.days[0]?.views ?? 0)}${tile('התחלות תרגול היום', r.days[0]?.starts ?? 0)}${tile('תרגיל ראשון היום', r.days[0]?.exercises ?? 0)}
+${tile('ביקורים ב־30 יום', sum('views'))}${tile('התחלות ב־30 יום', sum('starts'))}${tile('תרגיל ראשון ב־30 יום', sum('exercises'))}
 ${tile('פעילות היום', r.activeToday)}${tile('פעילות ב־7 ימים', r.active7)}${tile('פעילות ב־30 ימים', r.active30)}
 ${tile('דיווחי טעות', r.mistakeCount)}${tile('משפחות בסך הכול', r.families)}${tile('ילדים', r.children)}${tile('עם מייל וסיסמה', r.accounts)}${tile('רוצים גרסה מורחבת', r.wants)}
 </div>
+<h2>הגעות מקישור</h2>
+<p class="muted">ביקורים עם ref או utm בכתובת, 30 הימים האחרונים. נשמרת רק התווית. לפי דף: ${esc(pathLine)}.</p>
+<table><tr><th>תווית</th><th>ביקורים</th></tr>${refRows || '<tr><td colspan="2">אין</td></tr>'}</table>
 <div class="two">
 <div><h2>ילדים לפי כיתה</h2><table><tr><th>כיתה</th><th>ילדים</th></tr>${gradeRows || '<tr><td colspan="2">—</td></tr>'}</table></div>
 <div><h2>ילדים במשפחה</h2><table><tr><th>ילדים</th><th>משפחות</th></tr>${kidRows || '<tr><td colspan="2">—</td></tr>'}</table></div>
@@ -355,7 +482,7 @@ ${tile('דיווחי טעות', r.mistakeCount)}${tile('משפחות בסך הכ
 <table><tr><th>אחרי שבוע</th><td>${esc(pct(r.retention.week))}</td></tr><tr><th>אחרי חודש</th><td>${esc(pct(r.retention.month))}</td></tr></table>
 <p class="muted">מתוך המשפחות שהתחילו לפני שבוע (חודש) לפחות: כמה היו פעילות שוב שבוע (חודש) אחרי היום הראשון.</p>
 <h2>30 הימים האחרונים</h2>
-<div class="scroll"><table><tr><th>יום</th><th>פעילות</th><th>חדשות</th><th>מכשירים שחוברו</th><th>מיילים שהוגדרו</th><th>כניסות במייל</th><th>רוצים מורחבת</th></tr>${dayRows}</table></div>
+<div class="scroll"><table><tr><th>יום</th><th>ביקורים</th><th>התחלות</th><th>תרגיל ראשון</th><th>פעילות</th><th>חדשות</th><th>מכשירים שחוברו</th><th>מיילים שהוגדרו</th><th>כניסות במייל</th><th>רוצים מורחבת</th></tr>${dayRows}</table></div>
 <h2>דיווחים על טעויות בתרגילים</h2>
 <div class="scroll"><table><tr><th>יום</th><th>סיבה</th><th>נושא · שלב</th><th>תרגיל</th><th>הנוסח</th><th>תשובה</th><th>הילד ענה</th></tr>${mistakeRows || '<tr><td colspan="7">אין דיווחים</td></tr>'}</table></div>
 <h2>שגיאות באפליקציה</h2>

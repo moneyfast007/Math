@@ -6,8 +6,9 @@ import { VitePWA } from 'vite-plugin-pwa';
 /**
  * Build configuration.
  *
- * Privacy posture: the app ships no analytics, no external fonts, no CDN.
- * Everything the browser loads comes from this origin (see public/_headers for the CSP
+ * Privacy posture: no third-party analytics, no external fonts, no CDN.
+ * Anonymous usage totals go only to this origin (src/analytics). Everything
+ * the browser loads comes from this origin (see public/_headers for the CSP
  * that enforces it).
  */
 export default defineConfig({

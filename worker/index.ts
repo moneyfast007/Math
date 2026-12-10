@@ -9,13 +9,21 @@ import {
 } from './core';
 import type { SyncRequest } from '../src/sync/protocol';
 import { AccountsCore, type AccountsApi } from './accounts';
-import { StatsCore, type FamilySummary, type StatsApi, type StatsEvent } from './stats';
+import { adjustIndexing, robotsResponse, sitemapResponse } from './seo';
+import {
+  StatsCore,
+  type FamilySummary,
+  type StatsApi,
+  type StatsEvent,
+  type UsageHit,
+} from './stats';
 
 /**
  * The Cloudflare Worker in front of the app. Requests under /api/ (sync) come
- * here; everything else is the static app, served as before (wrangler.json:
- * run_worker_first). Each family is a Durable Object with its own storage;
- * pairing codes live in one more, shared by all.
+ * here, and so do robots.txt, the sitemap and HTML navigations, so a preview
+ * host can stay out of search (seo.ts). Hashed build assets are served
+ * directly (wrangler.json: run_worker_first). Each family is a Durable Object
+ * with its own storage; pairing codes live in one more, shared by all.
  */
 
 interface Env {
@@ -93,6 +101,9 @@ export class Stats extends DurableObject<Env> {
   event(kind: StatsEvent) {
     return this.core.event(kind);
   }
+  usage(hit: UsageHit, address: string) {
+    return this.core.usage(hit, address);
+  }
   setAccount(familyId: string, on: boolean) {
     return this.core.setAccount(familyId, on);
   }
@@ -144,12 +155,17 @@ async function serveClip(
 
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
-    const { pathname } = new URL(request.url);
+    const url = new URL(request.url);
+    const { pathname } = url;
+    // robots.txt and sitemap.xml are per host: a preview must not advertise
+    // the production site, and must not be crawlable itself (seo.ts).
+    if (pathname === '/robots.txt') return robotsResponse(url.host);
+    if (pathname === '/sitemap.xml') return sitemapResponse(url.host);
     if (env.AUDIO && CLIP_PATH.test(pathname)) {
       // Not in the bucket (yet): the static assets may still have it.
       return (await serveClip(request, env.AUDIO, pathname.slice(1))) ?? env.ASSETS.fetch(request);
     }
-    if (!pathname.startsWith('/api/')) return env.ASSETS.fetch(request);
+    if (!pathname.startsWith('/api/')) return adjustIndexing(url, await env.ASSETS.fetch(request));
     try {
       return await handleApi(request, {
         family: (id) => env.FAMILY.get(env.FAMILY.idFromName(id)) as unknown as FamilyApi,

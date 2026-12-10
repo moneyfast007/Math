@@ -9,6 +9,8 @@ import {
   type SyncResponse,
 } from '../src/sync/protocol';
 import { handleApi, memoryServices, type Services } from './core';
+import { memoryKV } from './kit';
+import { StatsCore } from './stats';
 
 const ORIGIN = 'https://math.example';
 const KEY_A = 'A'.repeat(43);
@@ -387,5 +389,50 @@ describe('the usage counts', () => {
       }
     ).statsCore.report();
     expect(stats.retention.week).toEqual({ back: 1, of: 2 });
+  });
+});
+
+describe('anonymous usage counts', () => {
+  it('counts a visit, a practice start and a referral label, and stores nothing else', async () => {
+    const { services } = server();
+    expect(
+      (
+        await call(services, '/api/collect', {
+          event: 'pageview',
+          path: 'home',
+          ref: 'Share',
+          query: 'parent@example.com',
+        })
+      ).status,
+    ).toBe(200);
+    expect((await call(services, '/api/collect', { event: 'start' })).status).toBe(200);
+    expect((await call(services, '/api/collect', { event: 'exercise' })).status).toBe(200);
+    expect((await call(services, '/api/collect', { event: 'click' })).status).toBe(400);
+
+    const report = await services.statsCore.report();
+    expect(report.days[0]).toMatchObject({
+      views: 1,
+      starts: 1,
+      exercises: 1,
+      refs: { share: 1 },
+      paths: { home: 1 },
+    });
+    const shown = await handleApi(new Request(`${ORIGIN}/api/stats?key=${STATS_KEY}`), services);
+    const text = await shown.text();
+    expect(text).toContain('>share<');
+    expect(text).toContain('הגעות מקישור');
+    expect(text).not.toContain('example.com');
+    expect(text).not.toContain('parent@');
+  });
+
+  it('stops one address from flooding the totals and still counts another', async () => {
+    const core = new StatsCore(memoryKV(), () => Date.UTC(2026, 11, 10), 2);
+    const hit = { event: 'pageview' as const, path: 'home' as const };
+    expect(await core.usage(hit, '1.1.1.1')).toBe(true);
+    expect(await core.usage(hit, '1.1.1.1')).toBe(true);
+    expect(await core.usage(hit, '1.1.1.1')).toBe(false);
+    expect(await core.usage(hit, '2.2.2.2')).toBe(true);
+    const report = await core.report();
+    expect(report.days[0]?.views).toBe(3);
   });
 });

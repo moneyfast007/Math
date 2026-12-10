@@ -1,2 +1,5 @@
+# Safe default. The worker replaces this file on plusi.app and www.plusi.app
+# (worker/seo.ts). Any other host, including a preview deployment, stays
+# fully disallowed so it cannot be indexed by accident.
 User-agent: *
 Disallow: /

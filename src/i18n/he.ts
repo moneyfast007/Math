@@ -142,7 +142,7 @@ export const he = {
   'parent.backup.importError': 'לא הצלחנו לקרוא את הקובץ: {reason}',
 
   // Browser tab titles, one per screen
-  'pageTitle.home': 'פלוסי',
+  'pageTitle.home': 'פלוסי · תרגול חשבון לילדים',
   'pageTitle.play': 'המסע · פלוסי',
   'pageTitle.practice': 'תרגול · פלוסי',
   'pageTitle.album': 'האלבום · פלוסי',
