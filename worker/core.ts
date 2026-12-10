@@ -24,6 +24,7 @@ import {
 } from '../src/sync/protocol';
 import { AccountsCore, type AccountsApi } from './accounts';
 import { memoryKV, randomHex, sameText, sha256, type KV } from './kit';
+import { cleanReferralLabel, isUsageEvent, isUsagePath } from '../src/analytics/events';
 import { StatsCore, dayOf, renderStats, summarize, type StatsApi } from './stats';
 
 export { memoryKV, randomHex, type KV };
@@ -45,7 +46,8 @@ export { memoryKV, randomHex, type KV };
  * profiles (name, avatar, grade), their progress, and the parents' PIN as a
  * salted hash. No email address (only a keyed hash of it, if the parents chose
  * to sign in with one), no IP address (only counters of failed attempts per
- * address, for an hour), no third-party analytics.
+ * address, for an hour), no third-party analytics. Anonymous usage totals
+ * (visits, practice starts, referral labels) are counters in StatsCore.
  */
 
 function randomSecret(): string {
@@ -488,6 +490,17 @@ export async function handleApi(request: Request, services: Services): Promise<R
       const id = typeof body['id'] === 'string' ? body['id'] : '';
       if (!INTEREST_ID.test(id)) return fail('badRequest');
       return (await services.stats().want(id, address)) ? json({ ok: true }) : fail('rateLimited');
+    }
+    case '/api/collect': {
+      // Anonymous totals only. The label is re-checked here; a raw query is never stored.
+      const event = body['event'];
+      if (!isUsageEvent(event)) return fail('badRequest');
+      const ref = cleanReferralLabel(typeof body['ref'] === 'string' ? body['ref'] : null);
+      const path = isUsagePath(body['path']) ? body['path'] : undefined;
+      const ok = await services
+        .stats()
+        .usage({ event, ...(ref ? { ref } : {}), ...(path ? { path } : {}) }, address);
+      return ok ? json({ ok: true }) : fail('rateLimited');
     }
   }
 

@@ -38,6 +38,8 @@
     "src/engine",
     "src/state/schema.ts",
     "src/state/testData.ts",
-    "src/sync/protocol.ts"
+    "src/sync/protocol.ts",
+    "src/site/paths.ts",
+    "src/analytics/events.ts"
   ]
 }

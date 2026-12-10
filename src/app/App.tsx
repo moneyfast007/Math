@@ -6,7 +6,7 @@ import { HomeScreen } from '@/screens/HomeScreen';
 import { JourneyScreen } from '@/screens/JourneyScreen';
 import { PracticeScreen } from '@/screens/PracticeScreen';
 import { WorldsScreen } from '@/screens/WorldsScreen';
-import { lazy, Suspense, useEffect } from 'react';
+import { lazy, Suspense, useEffect, useLayoutEffect } from 'react';
 
 /*
  * What a child needs is in the first file; the rest comes in its own file when
@@ -32,9 +32,11 @@ const InstallGuideScreen = lazy(() =>
 const PlaygroundScreen = lazy(() =>
   import('@/screens/PlaygroundScreen').then((m) => ({ default: m.PlaygroundScreen })),
 );
+import { trackPageView, trackRoute } from '@/analytics/usage';
 import { t } from '@/i18n';
+import { syncDocumentIndexing } from '@/site/indexing';
 import { useApp } from '@/state/store';
-import { useRoute, type RouteName } from './router';
+import { pathForRoute, useRoute, type RouteName } from './router';
 
 /** Each screen names itself in the browser tab (WCAG 2.4.2). */
 const TITLES = {
@@ -60,6 +62,16 @@ export function App() {
   useEffect(() => {
     document.title = t(TITLES[route.name]);
   }, [route.name]);
+
+  // One anonymous page view per load, and at most one practice-start and one
+  // first-exercise count per tab. Off plusi.app these do nothing.
+  useEffect(() => {
+    trackPageView();
+  }, []);
+  useLayoutEffect(() => {
+    syncDocumentIndexing(pathForRoute(route), location.host);
+    trackRoute(route.name);
+  }, [route]);
 
   // Stored data loads in a few milliseconds; render nothing rather than flash an empty home.
   if (!ready) return <main className="screen" aria-busy="true" />;
