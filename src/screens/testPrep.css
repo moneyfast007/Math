@@ -144,6 +144,11 @@
 }
 
 .prep__badge--2 {
+  background: #fde2ec;
+  color: #b0336a;
+}
+
+.prep__badge--3 {
   background: #ffe9d6;
   color: #b4581a;
   font-size: 24px;

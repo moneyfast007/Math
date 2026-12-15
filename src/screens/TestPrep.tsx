@@ -9,7 +9,7 @@ import './testPrep.css';
 
 /**
  * Grade 4's practice for the school's test ("מיפוי"), on the worlds screen: its
- * two worlds, each with how far she got. Choosing one opens its map in place of
+ * three worlds, each with how far she got. Choosing one opens its map in place of
  * the journey's; "חזרה למסע" on that map goes back to where she was.
  */
 export function TestPrepSection({
@@ -21,7 +21,7 @@ export function TestPrepSection({
 }) {
   const worlds = trackWorlds(profile.grade, progress);
   const current = trackOf(profile.id);
-  // Folded at first: one card that opens to its two parts.
+  // Folded at first: one card that opens to its three parts.
   const [open, setOpen] = useState(current !== null);
   const play = (w: World) => {
     enterTrack(profile.id, w.topic.id);
@@ -75,7 +75,7 @@ export function TestPrepSection({
                       onClick={() => play(w)}
                     >
                       <span className={`prep__badge prep__badge--${w.index}`} aria-hidden="true">
-                        {w.index === 1 ? '½' : '123'}
+                        {w.index === 1 ? '½' : w.index === 2 ? '¾' : '123'}
                       </span>
                       <span className="prep__text">
                         <span className="prep__name">{t(w.topic.labelKey as TranslationKey)}</span>

@@ -184,13 +184,14 @@ describe('worldsFor', () => {
     expect(activeWorld(4, undefined)?.topic.id).toBe('big-numbers');
   });
 
-  it("keeps grade 4's test practice beside the journey: not among its worlds, two of its own", () => {
+  it("keeps grade 4's test practice beside the journey: not among its worlds, three of its own", () => {
     const journey = worldsFor(4, undefined).map((w) => w.topic.id);
     expect(journey).not.toContain('map4-fractions');
     expect(journey).not.toContain('map4-numbers');
     expect(trackWorlds(4, undefined).map((w) => [w.topic.id, w.index])).toEqual([
       ['map4-fractions', 1],
-      ['map4-numbers', 2],
+      ['map4-ops', 2],
+      ['map4-numbers', 3],
     ]);
     expect(trackWorlds(3, undefined)).toEqual([]);
   });

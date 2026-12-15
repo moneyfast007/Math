@@ -48,6 +48,7 @@ import { week0 } from './topics/week0';
 import { build0 } from './topics/build0';
 import { idioms } from './topics/idioms';
 import { map4Fractions, map4Numbers } from './topics/map4';
+import { map4Ops } from './topics/map4ops';
 import { shapesTopic } from './topics/shapes';
 import { solids1 } from './topics/solids1';
 import { sort0 } from './topics/sort0';
@@ -106,6 +107,7 @@ export const TOPICS: readonly Topic[] = [
   vertical4,
   // Grade 4, beside the journey: practice for the school's autumn test.
   map4Fractions,
+  map4Ops,
   map4Numbers,
   // Every grade, beside the journey: one family's bonus world of Hebrew idioms.
   idioms,

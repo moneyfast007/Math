@@ -24,6 +24,7 @@ import type { Exercise, Hint, Rng, Topic, Visual } from '../types';
 import { bigNumbers } from './bigNumbers';
 import { fractionOps } from './fractionOps';
 import { longMulDiv } from './longMulDiv';
+import { orderOps } from './orderOps';
 import { vertical4 } from './vertical';
 
 /**
@@ -44,15 +45,19 @@ const ID = 'map4';
 const DENS = [2, 3, 4, 5, 6, 8, 10];
 
 /** Shown text as the "spoken" one: a screen reader's label, never played. */
-const said = (text: string): Said => ({ text, parts: [] });
-const tx = (key: string, params?: Record<string, string | number>) =>
+export const said = (text: string): Said => ({ text, parts: [] });
+export const tx = (key: string, params?: Record<string, string | number>) =>
   t(key as TranslationKey, params ? { params } : undefined);
-const note = (key: string, params?: Record<string, string | number>, visual?: Visual): Hint => {
+export const note = (
+  key: string,
+  params?: Record<string, string | number>,
+  visual?: Visual,
+): Hint => {
   const text = tx(key, params);
   return { text, spoken: text, ...(visual ? { visual } : {}) };
 };
 /** Hint 3: a solved one like it. */
-const solved = (display: string): Hint => {
+export const solved = (display: string): Hint => {
   const text = tx('r4.example');
   return { text, spoken: `${text} ${display}`, example: { display, spoken: display } };
 };
@@ -73,7 +78,7 @@ const mixedPicture = (whole: number, rest: number, d: number): Visual => ({
 });
 
 /** Labels for choices: the right one and up to `count - 1` wrong ones, shuffled. */
-function choicesOf(rng: Rng, right: string, wrong: readonly string[], count = 3) {
+export function choicesOf(rng: Rng, right: string, wrong: readonly string[], count = 3) {
   const others = wrong.filter((x, i) => x !== right && wrong.indexOf(x) === i).slice(0, count - 1);
   const labels = shuffle(rng, [right, ...others]);
   return { labels, answer: labels.indexOf(right) };
@@ -421,7 +426,7 @@ function seqRule(rng: Rng): Exercise {
 
 type Story = 'eat' | 'paint' | 'juice' | 'road' | 'pizza';
 
-const VERB: Record<'eat' | 'paint' | 'walk', Record<'f' | 'm', string>> = {
+export const VERB: Record<'eat' | 'paint' | 'walk', Record<'f' | 'm', string>> = {
   eat: { f: 'אכלה', m: 'אכל' },
   paint: { f: 'צבעה', m: 'צבע' },
   walk: { f: 'הלכה', m: 'הלך' },
@@ -519,6 +524,102 @@ const STORY_FACTS: StoryFact[] = [
   ),
 ];
 
+/* ---------- Word problems in two steps ---------- */
+
+type TwoStep = 'bus' | 'pencils' | 'stamps' | 'save';
+
+const SAVED: Record<'f' | 'm', string> = { f: 'חסכה', m: 'חסך' };
+const BOUGHT: Record<'f' | 'm', string> = { f: 'קנתה', m: 'קנה' };
+
+/**
+ * A story that needs a number it does not say first: who got off and on the
+ * bus, pencils of all the boxes shared, the stamps of the second child, what
+ * was saved before the toy. The first step is the second hint.
+ */
+function twoStep(rng: Rng): Exercise {
+  const kind = pick(rng, [
+    'bus',
+    'pencils',
+    'stamps',
+    'save',
+  ] as const satisfies readonly TwoStep[]);
+  const a: Character = pick(rng, CHARACTERS);
+  const b: Character = pick(
+    rng,
+    CHARACTERS.filter((c) => c.name !== a.name),
+  );
+  let prompt: string;
+  let first: string;
+  let display: string;
+  let answer: number;
+  if (kind === 'bus') {
+    const x = randInt(rng, 25, 60);
+    const y = randInt(rng, 6, 20);
+    const z = randInt(rng, 4, 18);
+    prompt = tx('r4.two.bus', { a: x, b: y, c: z });
+    first = `${x} − ${y} = ${x - y}`;
+    display = `${x} − ${y} + ${z} = ?`;
+    answer = x - y + z;
+  } else if (kind === 'pencils') {
+    const m = pick(rng, [2, 3, 4, 5, 6]);
+    // Boxes and pencils that share with nothing left over.
+    const [k, n] = pick(
+      rng,
+      range(2, 9)
+        .flatMap((x) => [6, 8, 10, 12, 15, 20, 24].map((y) => [x, y] as const))
+        .filter(([x, y]) => (x * y) % m === 0),
+    );
+    prompt = tx('r4.two.pencils', { k, n, m });
+    first = `${k} × ${n} = ${k * n}`;
+    display = `${k} × ${n} ÷ ${m} = ?`;
+    answer = (k * n) / m;
+  } else if (kind === 'stamps') {
+    const x = randInt(rng, 15, 80);
+    const y = randInt(rng, 5, 30);
+    prompt = tx('r4.two.stamps', { a: a.name, b: b.name, x, y });
+    first = `${x} + ${y} = ${x + y}`;
+    display = `${x} + (${x} + ${y}) = ?`;
+    answer = 2 * x + y;
+  } else {
+    const x = pick(rng, [5, 10, 12, 15, 20, 25]);
+    const k = randInt(rng, 3, 8);
+    const y = randInt(rng, 10, x * k - 5);
+    prompt = tx('r4.two.save', {
+      a: a.name,
+      v: SAVED[a.gender],
+      buy: BOUGHT[a.gender],
+      x,
+      k,
+      y,
+    });
+    first = `${x} × ${k} = ${x * k}`;
+    display = `${x} × ${k} − ${y} = ?`;
+    answer = x * k - y;
+  }
+  const ex =
+    kind === 'bus' && answer === 33
+      ? '30 − 5 + 4 = 29'
+      : kind === 'save'
+        ? '10 × 4 − 15 = 25'
+        : '20 − 4 + 7 = 23';
+  return exercise({
+    factId: `r4two:${kind}:${display}`,
+    topicId: ID,
+    level: 10,
+    prompt,
+    display: '',
+    spoken: said(prompt),
+    answer,
+    input: numpad(3),
+    hints: [
+      note('r4.two.hint1'),
+      { ...note('r4.two.step'), example: { display: first, spoken: first } },
+      solved(ex),
+    ],
+    solution: said(display.replace('?', String(answer))),
+  });
+}
+
 /* ---------- The world ---------- */
 
 const FRACTIONS = DENS.flatMap((d) => range(1, d - 1).map((n) => ({ n, d })));
@@ -531,14 +632,18 @@ const LF = (n: number) => `level.map4f.${n}`;
 const LN = (n: number) => `level.map4n.${n}`;
 
 /** An exercise as a station of this world (built here, or borrowed from a year world). */
-const at = (topicId: string, level: number, e: Exercise): Exercise => ({ ...e, topicId, level });
+export const at = (topicId: string, level: number, e: Exercise): Exercise => ({
+  ...e,
+  topicId,
+  level,
+});
 
 /**
  * A station of a year world, played here: its exercises as they are (a hint, a
  * picture, a column to write in), counted in this world. `keep` takes only some
  * of them (the ones with brackets, say).
  */
-function borrowed(
+export function borrowed(
   source: Topic,
   sourceLevel: number,
   topicId: string,
@@ -554,7 +659,7 @@ function borrowed(
 }
 
 /** One of several stations of year worlds, at random. */
-function either(...gens: ((rng: Rng, gender: Gender) => Exercise)[]) {
+export function either(...gens: ((rng: Rng, gender: Gender) => Exercise)[]) {
   return (rng: Rng, gender: Gender): Exercise => pick(rng, gens)(rng, gender);
 }
 
@@ -665,18 +770,23 @@ export const map4Numbers = defineTopic({
       LN(8),
       borrowed(longMulDiv, 9, NUMBERS_ID, 8, (e) => e.display.includes('(')),
     ),
+    // One step: adding or taking away (once only additions here, and taking away in the tenth).
     open(
       LN(9),
       either(
         borrowed(bigNumbers, 10, NUMBERS_ID, 9, added),
         borrowed(vertical4, 10, NUMBERS_ID, 9, added),
+        borrowed(bigNumbers, 10, NUMBERS_ID, 9, takenAway),
+        borrowed(vertical4, 10, NUMBERS_ID, 9, (e) => e.operation === 'sub'),
       ),
     ),
+    // Two steps, as the winter test asks: grade 5's shop stories and these.
     open(
       LN(10),
       either(
-        borrowed(bigNumbers, 10, NUMBERS_ID, 10, takenAway),
-        borrowed(vertical4, 10, NUMBERS_ID, 10, (e) => e.operation === 'sub'),
+        (rng) => at(NUMBERS_ID, 10, twoStep(rng)),
+        (rng) => at(NUMBERS_ID, 10, twoStep(rng)),
+        borrowed(orderOps, 10, NUMBERS_ID, 10),
       ),
     ),
   ],
