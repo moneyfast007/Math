@@ -116,10 +116,8 @@ function sameParts(x: number, y: number, d: number, add: boolean, rng: Rng): Exe
   const right = add ? x + y : x - y;
   const sym = add ? '+' : '−';
   const pad = right < d;
-  const choice = pad
-    ? null
-    : // Adding the denominators too is the slip of slips.
-      partsChoices(rng, right, d, [f(x + y, 2 * d)]);
+  // Adding the denominators too is the slip of slips.
+  const choice = pad ? null : partsChoices(rng, right, d, [f(x + y, 2 * d)]);
   const display = `${f(x, d)} ${sym} ${f(y, d)} = ${pad ? `?/${d}` : '?'}`;
   const ex = add
     ? d === 5 && x + y === 3
@@ -178,15 +176,11 @@ function mixedSum({ p, q, d, add }: MixedFact, level: number, rng: Rng): Exercis
   const sym = add ? '+' : '−';
   const [pw, pr] = [Math.floor(p / d), p % d];
   const [qw, qr] = [Math.floor(q / d), q % d];
-  const slips = add
-    ? pr + qr >= d
-      ? // The parts made a whole, and it was left out.
-        others(right, d, [right - d])
-      : []
-    : pr < qr
-      ? // The small part taken from the big one; the whole not broken into parts.
-        others(right, d, [(pw - qw) * d + (qr - pr), right + d])
-      : [];
+  // Adding: the whole the parts made, left out. Taking away: the small part taken from
+  // the big one, or the whole not broken into parts.
+  let slips: string[] = [];
+  if (add && pr + qr >= d) slips = others(right, d, [right - d]);
+  if (!add && pr < qr) slips = others(right, d, [(pw - qw) * d + (qr - pr), right + d]);
   const { labels, answer } = partsChoices(rng, right, d, slips);
   const display = `${label(p, d)} ${sym} ${label(q, d)} = ?`;
   const borrow = !add && pr < qr;
@@ -355,22 +349,20 @@ const other = (b: number, d: number) => 1 + ((b * 2) % (d - 1));
 
 const STORY_FACTS: StoryFact[] = [
   ...[2, 3, 4, 5, 10].flatMap((d) =>
-    range(1, d - 1).flatMap((b): StoryFact[] => [
-      { kind: 'walk', p: parts(1 + (b % 2), b, d), q: parts(2, other(b, d), d), d },
-      { kind: 'water', p: parts(4 + (b % 2), b, d), q: parts(1 + (b % 3), d - b, d), d },
-      { kind: 'rope', p: parts(3 + (b % 4), 0, d), q: parts(1 + (b % 2), b, d), d },
+    range(1, d - 1).flatMap((b) => [
+      { kind: 'walk' as const, p: parts(1 + (b % 2), b, d), q: parts(2, other(b, d), d), d },
+      { kind: 'water' as const, p: parts(4 + (b % 2), b, d), q: parts(1 + (b % 3), d - b, d), d },
+      { kind: 'rope' as const, p: parts(3 + (b % 4), 0, d), q: parts(1 + (b % 2), b, d), d },
     ]),
   ),
   ...[2, 3, 4, 8].flatMap((d) =>
-    range(1, d - 1).map(
-      (b): StoryFact => ({ kind: 'pizza', p: parts(1, b, d), q: other(b, d), d }),
-    ),
+    range(1, d - 1).map((b) => ({ kind: 'pizza' as const, p: parts(1, b, d), q: other(b, d), d })),
   ),
   ...[2, 3, 4, 5, 10].flatMap((d) =>
     range(1, d - 1).flatMap((n) =>
       range(3, 6)
         .filter((k) => k * n >= d)
-        .map((k): StoryFact => ({ kind: 'juice', p: k, q: n, d })),
+        .map((k) => ({ kind: 'juice' as const, p: k, q: n, d })),
     ),
   ),
 ];
