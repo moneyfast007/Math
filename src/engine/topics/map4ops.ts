@@ -38,6 +38,15 @@ export function label(units: number, d: number): string {
   return whole === 0 ? f(rest, d) : displayMixed(whole, rest, d);
 }
 
+/** What a worked example ends with (after its last "="). */
+const end = (example: string) => (example.split('=').pop() ?? '').replace(/[\s,]/g, '');
+
+/** A worked example that does not end with this answer (the first that does not). */
+function exampleNot(answer: string, ...examples: string[]): string {
+  const right = answer.replace(/[\s,]/g, '');
+  return examples.find((x) => end(x) !== right) ?? (examples[0] as string);
+}
+
 /** Wrong labels: other numbers of parts, never zero or below, never the right one. */
 const others = (right: number, d: number, units: readonly number[]) =>
   units.filter((u) => u > 0 && u !== right).map((u) => label(u, d));
@@ -90,7 +99,8 @@ function fractionSequence(fact: SeqFact, gap: number, rng: Rng): Exercise {
   ]);
   const display = all.map((u, i) => (i === gap ? '?' : label(u, d))).join(' ,  ');
   const prompt = tx(gap === 4 ? 'r4.seq.next.prompt' : 'r4.seq.gap.prompt');
-  const ex = d === 5 && s === 1 ? '1/3 ,  2/3 ,  1 ,  1 1/3' : '1/5 ,  2/5 ,  3/5 ,  4/5 ,  1';
+  // A sequence of other parts, never this one (its cards are not an equation).
+  const ex = d === 5 ? '1/3 ,  2/3 ,  1 ,  1 1/3' : '1/5 ,  2/5 ,  3/5 ,  4/5 ,  1';
   return exercise({
     factId: `r4fseq:${gap === 4 ? 'next' : gap}:${all.join(',')}/${d}`,
     topicId: ID,
@@ -120,13 +130,9 @@ function sameParts(x: number, y: number, d: number, add: boolean, rng: Rng): Exe
   const choice = pad ? null : partsChoices(rng, right, d, [f(x + y, 2 * d)]);
   const display = `${f(x, d)} ${sym} ${f(y, d)} = ${pad ? `?/${d}` : '?'}`;
   const ex = add
-    ? d === 5 && x + y === 3
-      ? '2/7 + 3/7 = 5/7'
-      : '1/5 + 2/5 = 3/5'
-    : d === 6 && x - y === 3
-      ? '7/8 − 3/8 = 4/8'
-      : '5/6 − 2/6 = 3/6';
-  const exMore = d === 4 && x + y === 7 ? '4/5 + 3/5 = 7/5 = 1 2/5' : '3/4 + 3/4 = 6/4 = 1 2/4';
+    ? exampleNot(f(right, d), '1/5 + 2/5 = 3/5', '2/7 + 3/7 = 5/7')
+    : exampleNot(f(right, d), '5/6 − 2/6 = 3/6', '7/8 − 3/8 = 4/8');
+  const exMore = exampleNot(label(right, d), '3/4 + 3/4 = 6/4 = 1 2/4', '4/5 + 3/5 = 7/5 = 1 2/5');
   return exercise({
     factId: `r4same:${x}${sym}${y}/${d}`,
     topicId: ID,
@@ -190,11 +196,14 @@ function mixedSum({ p, q, d, add }: MixedFact, level: number, rng: Rng): Exercis
     : carry
       ? note('r4.ops.hintWhole', { whole: f(d, d) })
       : note('r4.mix.hintApart');
-  const ex = add
-    ? '1 3/5 + 2 4/5 = 3 7/5 = 4 2/5'
-    : level === 7
-      ? '3 − 1 1/4 = 2 4/4 − 1 1/4 = 1 3/4'
-      : '4 1/5 − 1 3/5 = 3 6/5 − 1 3/5 = 2 3/5';
+  const ex = exampleNot(
+    label(right, d),
+    ...(add
+      ? ['1 3/5 + 2 4/5 = 3 7/5 = 4 2/5', '2 2/3 + 1 2/3 = 3 4/3 = 4 1/3']
+      : level === 7
+        ? ['3 − 1 1/4 = 2 4/4 − 1 1/4 = 1 3/4', '4 − 2 2/5 = 3 5/5 − 2 2/5 = 1 3/5']
+        : ['4 1/5 − 1 3/5 = 3 6/5 − 1 3/5 = 2 3/5', '3 1/4 − 1 3/4 = 2 5/4 − 1 3/4 = 1 2/4']),
+  );
   return exercise({
     factId: `r4mix${level}:${label(p, d)}${sym}${label(q, d)}`,
     topicId: ID,
@@ -260,7 +269,7 @@ function timesWhole(k: number, n: number, d: number, rng: Rng): Exercise {
     ...others(right, d, [parts(k, n, d)]),
   ]);
   const display = `${k} × ${f(n, d)} = ?`;
-  const ex = k === 3 && n === 3 && d === 4 ? '2 × 2/3 = 4/3 = 1 1/3' : '3 × 3/4 = 9/4 = 2 1/4';
+  const ex = exampleNot(label(right, d), '3 × 3/4 = 9/4 = 2 1/4', '2 × 2/3 = 4/3 = 1 1/3');
   return exercise({
     factId: `r4times:${k}x${n}/${d}`,
     topicId: ID,
@@ -338,7 +347,16 @@ function storyOf(fact: StoryFact, rng: Rng): Exercise {
     hints: [
       hint1,
       { ...note('r4.wp.hintExercise'), example: { display, spoken: display } },
-      solved(times ? '4 × 3/4 = 12/4 = 3' : add ? '1 1/4 + 2 2/4 = 3 3/4' : '5 − 2 1/3 = 2 2/3'),
+      solved(
+        exampleNot(
+          label(right, d),
+          ...(times
+            ? ['4 × 3/4 = 12/4 = 3', '3 × 2/5 = 6/5 = 1 1/5']
+            : add
+              ? ['1 1/4 + 2 2/4 = 3 3/4', '2 1/3 + 1 1/3 = 3 2/3']
+              : ['5 − 2 1/3 = 2 2/3', '4 1/4 − 1 2/4 = 2 3/4']),
+        ),
+      ),
     ],
     solution: said(display.replace('?', label(right, d))),
   });

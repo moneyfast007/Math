@@ -125,12 +125,12 @@ export const heMap4 = {
   // Part 2: adding, taking away and multiplying fractions.
   'r4.ops.prompt': 'כמה זה?',
   'r4.ops.hintParts': 'החלקים באותו גודל, אז גם בתשובה המכנה הוא {d}.',
-  'r4.ops.hintWhole': 'יותר חלקים משיש בשלם? מוציאים מהם שלם: {whole} = 1.',
+  'r4.ops.hintWhole': 'יותר חלקים משיש בשלם? כל {whole} הם שלם אחד.',
   'r4.mix.hint1': 'שלמים עם שלמים, ושברים עם שברים.',
   'r4.mix.hintApart': 'קודם השלמים, אחר כך השברים. המכנה לא משתנה.',
-  'r4.mix.hintBorrow': 'אין מספיק חלקים להחסיר? פורטים שלם אחד לחלקים: 1 = {whole}.',
+  'r4.mix.hintBorrow': 'אין מספיק חלקים להחסיר? פורטים שלם אחד ל־{whole}.',
   'r4.whole.hint1': 'כדי להחסיר שבר משלם, פורטים שלם אחד לחלקים.',
-  'r4.times.hint1': '{k} × {frac} זה {frac}, {k} פעמים. כופלים רק את המונה, המכנה נשאר.',
+  'r4.times.hint1': '{frac}, {k} פעמים: כופלים רק את המונה, המכנה נשאר.',
   'r4.times.hint2': 'יוצא {all}. בכל {whole} יש שלם אחד.',
   'r4.wp.walk': '{a} {v} {x} ק״מ בבוקר, ועוד {y} ק״מ אחר הצהריים. כמה ק״מ {v} בסך הכול?',
   'r4.wp.pizza':

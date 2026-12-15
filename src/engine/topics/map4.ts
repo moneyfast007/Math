@@ -596,12 +596,15 @@ function twoStep(rng: Rng): Exercise {
     display = `${x} × ${k} − ${y} = ?`;
     answer = x * k - y;
   }
-  const ex =
-    kind === 'bus' && answer === 33
-      ? '30 − 5 + 4 = 29'
-      : kind === 'save'
-        ? '10 × 4 − 15 = 25'
-        : '20 − 4 + 7 = 23';
+  // A solved one of the same kind, never with this answer.
+  const examples: Record<TwoStep, [string, string]> = {
+    bus: ['30 − 5 + 4 = 29', '40 − 12 + 9 = 37'],
+    pencils: ['3 × 8 ÷ 4 = 6', '5 × 6 ÷ 3 = 10'],
+    stamps: ['20 + (20 + 5) = 45', '30 + (30 + 8) = 68'],
+    save: ['10 × 4 − 15 = 25', '12 × 5 − 20 = 40'],
+  };
+  const [one, two] = examples[kind];
+  const ex = one.endsWith(`= ${answer}`) ? two : one;
   return exercise({
     factId: `r4two:${kind}:${display}`,
     topicId: ID,
