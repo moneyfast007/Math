@@ -10,7 +10,7 @@ import {
 import { navigate } from '@/app/router';
 import { savedRound } from '@/app/roundSave';
 import { chooseStation, clearChosenStation } from '@/app/station';
-import { currentWorld, leaveTrack } from '@/app/track';
+import { currentWorld, leaveTrack, showsTestPrep } from '@/app/track';
 import { worldPool } from '@/engine/daily';
 import {
   nextStop,
@@ -37,6 +37,7 @@ import { applyPlusi } from '@/ui/plusiColor';
 import { SpeakerButton } from '@/ui/SpeakerButton';
 import { Stars } from '@/ui/Stars';
 import { JourneyIntroCard, WorldsIcon } from './JourneyIntro';
+import { Map4News } from '@/ui/Map4News';
 import { fitStations, layoutStations, pathThrough, type Point } from './journeyLayout';
 import { BuildCrew, Castle, House, Tree, treeSpots, villageTheme } from './village';
 import { useJustBuilt } from './useJustBuilt';
@@ -401,6 +402,9 @@ function Journey({ profile }: { profile: Profile }) {
             ))}
           </div>
         </Dialog>
+      ) : null}
+      {showsTestPrep(profile) ? (
+        <Map4News profileId={profile.id} createdAt={profile.createdAt} quiet={firstVisit} />
       ) : null}
     </main>
   );

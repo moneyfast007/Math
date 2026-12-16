@@ -7,6 +7,13 @@ import { t, type TranslationKey } from '@/i18n';
 import type { Profile, ProfileProgress } from '@/state/schema';
 import './testPrep.css';
 
+/** Set by the news of new exercises (ui/Map4News.tsx): the card opens unfolded, once. */
+let unfoldNext = false;
+
+export function openPrepNext(): void {
+  unfoldNext = true;
+}
+
 /**
  * Grade 4's practice for the school's test ("מיפוי"), on the worlds screen: its
  * three worlds, each with how far she got. Choosing one opens its map in place of
@@ -21,8 +28,12 @@ export function TestPrepSection({
 }) {
   const worlds = trackWorlds(profile.grade, progress);
   const current = trackOf(profile.id);
-  // Folded at first: one card that opens to its three parts.
-  const [open, setOpen] = useState(current !== null);
+  // Folded at first (unless she came from the news): one card that opens to its three parts.
+  const [open, setOpen] = useState(() => {
+    const unfold = unfoldNext;
+    unfoldNext = false;
+    return unfold || current !== null;
+  });
   const play = (w: World) => {
     enterTrack(profile.id, w.topic.id);
     clearChosenStation();

@@ -13,6 +13,7 @@ import type { Character } from '../build';
 import { pick } from '../rng';
 import type { Exercise, Hint, Rng } from '../types';
 import { fractionMulDiv } from './fractionMulDiv';
+import { extraFractionFacts } from './map4extra';
 import { borrowed, choicesOf, either, note, said, solved, tx } from './map4';
 
 /**
@@ -299,10 +300,13 @@ const TIMES_FACTS = MIXED_DENS.flatMap((d) =>
 
 /* ---------- 10. Word problems ---------- */
 
-type StoryKind = 'walk' | 'rope' | 'water' | 'juice' | 'pizza';
+/** The first stories, and those added day by day (map4extra.ts) as `x:<id>`. */
+type StoryKind = 'walk' | 'rope' | 'water' | 'juice' | 'pizza' | `x:${string}`;
 
 interface StoryFact {
   kind: StoryKind;
+  /** A story added later: how it counts. */
+  op?: 'add' | 'sub' | 'times';
   /** The numbers of the story, in parts of `d` (the juice: k glasses of n parts). */
   p: number;
   q: number;
@@ -315,11 +319,17 @@ function storyOf(fact: StoryFact, rng: Rng): Exercise {
   const { kind, p, q, d } = fact;
   const who: Character = pick(rng, CHARACTERS);
   const g = who.gender;
-  const add = kind === 'walk' || kind === 'pizza';
-  const times = kind === 'juice';
+  const add = kind === 'walk' || kind === 'pizza' || fact.op === 'add';
+  const times = kind === 'juice' || fact.op === 'times';
   const right = times ? p * q : add ? p + q : p - q;
-  const prompt =
-    kind === 'walk'
+  const prompt = kind.startsWith('x:')
+    ? tx(`r4.x.${kind.slice(2)}`, {
+        a: who.name,
+        x: label(p, d),
+        y: times ? f(q, d) : label(q, d),
+        k: p,
+      })
+    : kind === 'walk'
       ? tx('r4.wp.walk', { a: who.name, v: WALKED[g], x: label(p, d), y: label(q, d) })
       : kind === 'pizza'
         ? tx('r4.wp.pizza', { a: who.name, x: label(p, d), y: label(q, d) })
@@ -366,6 +376,7 @@ function storyOf(fact: StoryFact, rng: Rng): Exercise {
 const other = (b: number, d: number) => 1 + ((b * 2) % (d - 1));
 
 const STORY_FACTS: StoryFact[] = [
+  ...extraFractionFacts().map(({ id, op, p, q, d }) => ({ kind: `x:${id}` as const, op, p, q, d })),
   ...[2, 3, 4, 5, 10].flatMap((d) =>
     range(1, d - 1).flatMap((b) => [
       { kind: 'walk' as const, p: parts(1 + (b % 2), b, d), q: parts(2, other(b, d), d), d },

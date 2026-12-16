@@ -262,3 +262,69 @@
   font-family: var(--font-sans);
   font-size: 30px;
 }
+
+/* The news of exercises added to the practice (ui/Map4News.tsx): a card over the journey. */
+.map4-news {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgb(43 35 32 / 0.35);
+}
+
+.map4-news__card {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  width: min(100%, 380px);
+  padding: 20px 22px 18px;
+  border-radius: var(--radius-lg);
+  border: 3px solid #7a4fd6;
+  background: var(--color-surface);
+  box-shadow: 0 12px 34px rgb(58 47 42 / 0.3);
+  text-align: center;
+}
+
+.map4-news__star {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: #efe7ff;
+  color: #7a4fd6;
+  font-size: 30px;
+}
+
+.map4-news__title {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+.map4-news__what {
+  margin: 0;
+  line-height: 1.4;
+}
+
+.map4-news__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .map4-news__card {
+    animation: map4-news-in 0.35s cubic-bezier(0.2, 0.8, 0.3, 1.2) both;
+  }
+}
+
+@keyframes map4-news-in {
+  from {
+    opacity: 0;
+    transform: scale(0.85);
+  }
+}

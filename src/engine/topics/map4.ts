@@ -24,6 +24,7 @@ import type { Exercise, Hint, Rng, Topic, Visual } from '../types';
 import { bigNumbers } from './bigNumbers';
 import { fractionOps } from './fractionOps';
 import { longMulDiv } from './longMulDiv';
+import { EXTRA_TWO_STEP, type ExtraTwoStep } from './map4extra';
 import { orderOps } from './orderOps';
 import { vertical4 } from './vertical';
 
@@ -526,6 +527,30 @@ const STORY_FACTS: StoryFact[] = [
 
 /* ---------- Word problems in two steps ---------- */
 
+/** A two-step story added later (map4extra.ts): its text 'r4.x.<id>'. */
+function extraTwoStep(story: ExtraTwoStep, rng: Rng): Exercise {
+  const made = story.make(rng);
+  const prompt = tx(`r4.x.${story.id}`, made.params);
+  const [one, two] = made.examples;
+  const ex = one.endsWith(`= ${made.answer}`) ? two : one;
+  return exercise({
+    factId: `r4two:x:${story.id}:${made.display}`,
+    topicId: ID,
+    level: 10,
+    prompt,
+    display: '',
+    spoken: said(prompt),
+    answer: made.answer,
+    input: numpad(3),
+    hints: [
+      note('r4.two.hint1'),
+      { ...note('r4.two.step'), example: { display: made.first, spoken: made.first } },
+      solved(ex),
+    ],
+    solution: said(made.display.replace('?', String(made.answer))),
+  });
+}
+
 type TwoStep = 'bus' | 'pencils' | 'stamps' | 'save';
 
 const SAVED: Record<'f' | 'm', string> = { f: 'חסכה', m: 'חסך' };
@@ -537,6 +562,10 @@ const BOUGHT: Record<'f' | 'm', string> = { f: 'קנתה', m: 'קנה' };
  * was saved before the toy. The first step is the second hint.
  */
 function twoStep(rng: Rng): Exercise {
+  // The first four stories, and one in turn of those added day by day (map4extra.ts).
+  const extra =
+    EXTRA_TWO_STEP.length > 0 && rng() < EXTRA_TWO_STEP.length / (4 + EXTRA_TWO_STEP.length);
+  if (extra) return extraTwoStep(pick(rng, EXTRA_TWO_STEP), rng);
   const kind = pick(rng, [
     'bus',
     'pencils',
