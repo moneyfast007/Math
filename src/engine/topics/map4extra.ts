@@ -15,7 +15,10 @@ import type { Rng } from '../types';
  */
 
 /** The days something was added, the newest first. Its text: 'map4.news.<date>'. */
-export const MAP4_UPDATES: readonly { date: string }[] = [{ date: '2026-12-16' }];
+export const MAP4_UPDATES: readonly { date: string }[] = [
+  { date: '2026-12-17' },
+  { date: '2026-12-16' },
+];
 
 /** The newest day: a child who saw an older one is told what is new. */
 export const MAP4_VERSION: string = MAP4_UPDATES[0]?.date ?? '';
@@ -37,6 +40,9 @@ export const EXTRA_FRACTION_STORIES: readonly ExtraFractionStory[] = [
   { id: 'ribbon', op: 'sub', dens: [2, 3, 4, 5] },
   { id: 'trip', op: 'add', dens: [2, 4, 5, 10] },
   { id: 'cake', op: 'times', dens: [2, 3, 4] },
+  // 17/12
+  { id: 'lemonade', op: 'sub', dens: [2, 4, 10] },
+  { id: 'soil', op: 'times', dens: [2, 3, 4] },
 ];
 
 /** What one two-step story asks, and how it is solved. */
@@ -87,6 +93,38 @@ export const EXTRA_TWO_STEP: readonly ExtraTwoStep[] = [
         display: `${paid} − ${k} × ${p} = ?`,
         answer: paid - k * p,
         examples: ['100 − 3 × 20 = 40', '200 − 4 × 35 = 60'],
+      };
+    },
+  },
+  // 17/12
+  {
+    id: 'library',
+    make: (rng) => {
+      const k = randInt(rng, 3, 6);
+      const q = randInt(rng, 6, 25);
+      const x = randInt(rng, 5, k * q - 5);
+      const y = k * q - x;
+      return {
+        params: { x, y, k },
+        first: `${x} + ${y} = ${k * q}`,
+        display: `(${x} + ${y}) ÷ ${k} = ?`,
+        answer: q,
+        examples: ['(20 + 16) ÷ 4 = 9', '(25 + 17) ÷ 6 = 7'],
+      };
+    },
+  },
+  {
+    id: 'rabbits',
+    make: (rng) => {
+      const k = randInt(rng, 2, 6);
+      const n = pick(rng, [3, 4, 5, 6, 8]);
+      const m = randInt(rng, 2, 12);
+      return {
+        params: { k, n, m },
+        first: `${k} × ${n} = ${k * n}`,
+        display: `${k} × ${n} + ${m} = ?`,
+        answer: k * n + m,
+        examples: ['3 × 4 + 5 = 17', '5 × 6 + 3 = 33'],
       };
     },
   },
