@@ -16,6 +16,7 @@ import type { Rng } from '../types';
 
 /** The days something was added, the newest first. Its text: 'map4.news.<date>'. */
 export const MAP4_UPDATES: readonly { date: string }[] = [
+  { date: '2026-12-23' },
   { date: '2026-12-21' },
   { date: '2026-12-19' },
   { date: '2026-12-18' },
@@ -55,6 +56,9 @@ export const EXTRA_FRACTION_STORIES: readonly ExtraFractionStory[] = [
   // 21/12
   { id: 'fruitsalad', op: 'add', dens: [2, 4, 5, 10] },
   { id: 'dogfood', op: 'times', dens: [2, 3, 4] },
+  // 23/12
+  { id: 'bakery', op: 'sub', dens: [2, 4, 5, 10] },
+  { id: 'bike', op: 'times', dens: [2, 4, 5] },
 ];
 
 /** What one two-step story asks, and how it is solved. */
@@ -231,6 +235,37 @@ export const EXTRA_TWO_STEP: readonly ExtraTwoStep[] = [
         display: `${k} × ${n} − ${m} = ?`,
         answer: k * n - m,
         examples: ['4 × 8 − 9 = 23', '5 × 10 − 12 = 38'],
+      };
+    },
+  },
+  // 23/12
+  {
+    id: 'flowers',
+    make: (rng) => {
+      const x = randInt(rng, 3, 20);
+      const y = randInt(rng, 3, 20);
+      const k = pick(rng, [5, 6, 7, 8, 10]);
+      return {
+        params: { x, y, k },
+        first: `${x} + ${y} = ${x + y}`,
+        display: `(${x} + ${y}) × ${k} = ?`,
+        answer: (x + y) * k,
+        examples: ['(4 + 3) × 5 = 35', '(6 + 2) × 8 = 64'],
+      };
+    },
+  },
+  {
+    id: 'camp',
+    make: (rng) => {
+      const k = randInt(rng, 3, 8);
+      const q = randInt(rng, 6, 15);
+      const m = randInt(rng, 2, 6);
+      return {
+        params: { x: k * q, k, m },
+        first: `${k * q} ÷ ${k} = ${q}`,
+        display: `${k * q} ÷ ${k} + ${m} = ?`,
+        answer: q + m,
+        examples: ['40 ÷ 5 + 3 = 11', '36 ÷ 4 + 5 = 14'],
       };
     },
   },
