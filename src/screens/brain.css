@@ -1,0 +1,172 @@
+/* "המוח שלי" (BrainScreen.tsx): a dark sky of a brain, with points of light and the lines between them. */
+
+.brain__title {
+  margin: 0;
+  font-size: clamp(1.5rem, 5vw, 2.25rem);
+}
+
+.brain__count {
+  margin: 0 auto var(--space-2);
+  max-width: 880px;
+  font-weight: 700;
+  font-size: 1.1rem;
+  text-align: center;
+}
+
+.brain__stage {
+  width: 100%;
+  max-width: 880px;
+  margin: 0 auto;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  background: radial-gradient(ellipse at 50% 45%, #2a2459 0%, #17133a 60%, #0e0b26 100%);
+  box-shadow: 0 6px 24px rgb(58 47 42 / 0.18);
+  /* Places are measured from the left, whichever way the text runs. */
+  direction: ltr;
+}
+
+.brain__svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.brain__outline {
+  fill: #241f55;
+  stroke: #6f64c9;
+  stroke-width: 2;
+  opacity: 0.85;
+}
+
+.brain__fold {
+  fill: none;
+  stroke: #5148a3;
+  stroke-width: 2;
+  stroke-linecap: round;
+  opacity: 0.6;
+}
+
+.brain__stem {
+  fill: #2e2866;
+  stroke: #6f64c9;
+  stroke-width: 2;
+  opacity: 0.85;
+}
+
+.brain__link {
+  stroke: #8b83d6;
+  stroke-width: 0.7;
+  stroke-dasharray: 0.06 0.08;
+  opacity: 0.3;
+}
+
+.brain__link--lit {
+  stroke-dasharray: none;
+  stroke-width: 1.6;
+  opacity: 0.9;
+}
+
+.brain__link--bridge.brain__link--lit {
+  stroke-width: 1.4;
+  opacity: 0.75;
+}
+
+.brain__link--strong {
+  stroke-width: 2.6;
+  opacity: 1;
+}
+
+.brain__neuron {
+  fill: #5d56a3;
+}
+
+.brain__hit {
+  fill: transparent;
+  cursor: pointer;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.brain__hit:focus-visible {
+  outline: none;
+  stroke: #fff3b0;
+  stroke-width: 1.5;
+  stroke-dasharray: 3 3;
+}
+
+.brain__about {
+  max-width: 880px;
+  width: 100%;
+  margin: var(--space-2) auto 0;
+}
+
+.brain__about p {
+  margin: 4px 0 0;
+}
+
+.brain__about-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+.brain__dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  flex: none;
+}
+
+.brain__hint {
+  max-width: 880px;
+  margin: var(--space-2) auto 0;
+  text-align: center;
+}
+
+.album__brain {
+  margin-inline-start: var(--space-1);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* What lit up since her last look: the line draws itself, the point pops and twinkles. */
+  .brain__link--new {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation: brain-draw 1.1s ease-out 0.5s forwards;
+  }
+
+  .brain__neuron--new {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: brain-pop 0.9s cubic-bezier(0.2, 0.8, 0.3, 1.4) 0.2s both;
+  }
+
+  .brain__neuron--lit {
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+}
+
+@keyframes brain-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes brain-pop {
+  0% {
+    transform: scale(0);
+    opacity: 0;
+  }
+
+  60% {
+    transform: scale(2.2);
+    opacity: 1;
+  }
+
+  100% {
+    transform: scale(1);
+  }
+}

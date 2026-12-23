@@ -1,6 +1,7 @@
 import { uiVariant } from './uiVariant';
 import { HomeC } from '@/screens/variants/HomeC';
 import { AlbumScreen } from '@/screens/AlbumScreen';
+import { BrainScreen } from '@/screens/BrainScreen';
 import { RoomScreen } from '@/screens/RoomScreen';
 import { HomeScreen } from '@/screens/HomeScreen';
 import { JourneyScreen } from '@/screens/JourneyScreen';
@@ -49,6 +50,7 @@ const TITLES = {
   worldMix: 'pageTitle.practice',
   album: 'pageTitle.album',
   room: 'pageTitle.room',
+  brain: 'pageTitle.brain',
   worlds: 'pageTitle.worlds',
   parents: 'pageTitle.parents',
   install: 'pageTitle.install',
@@ -102,6 +104,8 @@ function Screen({ name }: { name: RouteName }) {
       return <PracticeScreen mode="worldMix" />;
     case 'album':
       return <AlbumScreen />;
+    case 'brain':
+      return <BrainScreen />;
     case 'room':
       return <RoomScreen />;
     case 'worlds':
