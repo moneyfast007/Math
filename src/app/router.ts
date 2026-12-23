@@ -15,6 +15,7 @@ export type RouteName =
   | 'worldMix'
   | 'album'
   | 'room'
+  | 'brain'
   | 'worlds'
   | 'parents'
   | 'install'
@@ -32,6 +33,7 @@ const PATHS: Record<RouteName, string> = {
   worldMix: '/practice/world',
   album: '/album',
   room: '/room',
+  brain: '/brain',
   worlds: '/worlds',
   parents: '/parents',
   install: '/install',

@@ -90,6 +90,14 @@ export function AlbumScreen() {
         <Icon name="home" />
         {t('room.open')}
       </button>
+      <button
+        type="button"
+        className="btn btn--secondary btn--small album__plusi album__brain"
+        onClick={() => navigate({ name: 'brain' })}
+      >
+        <span aria-hidden="true">🧠</span>
+        {t('brain.open')}
+      </button>
       {painting ? <PlusiPicker profile={profile} onClose={() => setPainting(false)} /> : null}
 
       <section className="card album__status">
