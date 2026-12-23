@@ -11,14 +11,14 @@ function brainOf(grade: 0 | 4, done: Record<string, number | true>) {
   for (const [id, n] of Object.entries(done)) {
     const count = n === true ? 10 : n;
     const levels = Array.from({ length: count }, (_, i) => i + 1);
+    const stars: Record<string, number> = {};
+    for (const l of levels) stars[String(l)] = 2;
+    if (n === true) stars['review'] = 3;
     progress.topics[id] = {
       ...emptyTopicStats(Math.min(count + 1, 10)),
       completedLevels: levels,
       reviewPassed: n === true,
-      stars: Object.fromEntries([
-        ...levels.map((l) => [String(l), 2]),
-        ...(n === true ? [['review', 3]] : []),
-      ]),
+      stars,
     };
   }
   return buildBrain(worldsFor(grade, progress));
