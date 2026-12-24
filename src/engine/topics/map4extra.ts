@@ -16,6 +16,7 @@ import type { Rng } from '../types';
 
 /** The days something was added, the newest first. Its text: 'map4.news.<date>'. */
 export const MAP4_UPDATES: readonly { date: string }[] = [
+  { date: '2026-12-24' },
   { date: '2026-12-23' },
   { date: '2026-12-21' },
   { date: '2026-12-19' },
@@ -59,6 +60,10 @@ export const EXTRA_FRACTION_STORIES: readonly ExtraFractionStory[] = [
   // 23/12
   { id: 'bakery', op: 'sub', dens: [2, 4, 5, 10] },
   { id: 'bike', op: 'times', dens: [2, 4, 5] },
+  // 24/12
+  { id: 'soup', op: 'sub', dens: [2, 4, 5, 10] },
+  { id: 'honey', op: 'add', dens: [2, 4, 5, 10] },
+  { id: 'kites', op: 'times', dens: [2, 3, 4, 5] },
 ];
 
 /** What one two-step story asks, and how it is solved. */
@@ -266,6 +271,55 @@ export const EXTRA_TWO_STEP: readonly ExtraTwoStep[] = [
         display: `${k * q} ÷ ${k} + ${m} = ?`,
         answer: q + m,
         examples: ['40 ÷ 5 + 3 = 11', '36 ÷ 4 + 5 = 14'],
+      };
+    },
+  },
+  // 24/12
+  {
+    id: 'beads',
+    make: (rng) => {
+      const k = randInt(rng, 3, 8);
+      const n = pick(rng, [10, 12, 15, 20]);
+      const left = randInt(rng, 5, 60);
+      const x = k * n + left;
+      return {
+        params: { x, k, n },
+        first: `${k} × ${n} = ${k * n}`,
+        display: `${x} − ${k} × ${n} = ?`,
+        answer: left,
+        examples: ['50 − 4 × 10 = 10', '70 − 3 × 15 = 25'],
+      };
+    },
+  },
+  {
+    id: 'choir',
+    make: (rng) => {
+      const k = randInt(rng, 3, 6);
+      const q = randInt(rng, 7, 15);
+      const x = randInt(rng, 8, k * q - 8);
+      const y = k * q - x;
+      return {
+        params: { x, y, k },
+        first: `${x} + ${y} = ${k * q}`,
+        display: `(${x} + ${y}) ÷ ${k} = ?`,
+        answer: q,
+        examples: ['(15 + 17) ÷ 4 = 8', '(24 + 26) ÷ 5 = 10'],
+      };
+    },
+  },
+  {
+    id: 'photos',
+    make: (rng) => {
+      const k = pick(rng, [4, 6, 8]);
+      const q = randInt(rng, 5, 20);
+      const y = randInt(rng, 3, 20);
+      const x = k * q + y;
+      return {
+        params: { x, y, k },
+        first: `${x} − ${y} = ${k * q}`,
+        display: `(${x} − ${y}) ÷ ${k} = ?`,
+        answer: q,
+        examples: ['(45 − 9) ÷ 4 = 9', '(77 − 5) ÷ 6 = 12'],
       };
     },
   },
